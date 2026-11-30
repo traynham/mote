@@ -1,0 +1,7 @@
+---
+title: Layout title
+theme: Layout theme
+block: ignored
+---
+Layout [page.title] | [page.theme]
+[block: 'body']Default body[/block]

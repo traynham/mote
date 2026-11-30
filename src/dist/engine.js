@@ -1,7 +1,11 @@
 import { parse } from './grammar.js';
 import { plugins } from './plugins.js';
+import { dispatchPlugin, hasPluginHandler } from '../plugin-handler.js'
+import { renderWithPlugins, transformOutsideLiteralBlocks } from '../plugin-render.js'
 
 class Engine {
+
+	dispatchPlugin = dispatchPlugin
 	
 	env = {}
 
@@ -18,8 +22,8 @@ class Engine {
 	}
 	
 	constructor(options = {}) {
-		this.plugins = plugins
-		this.tags = plugins
+		this.plugins = { ...plugins }
+		this.tags = this.plugins
 		this.parse = parse
 		//this.options = {...options}
 		
@@ -124,32 +128,17 @@ class Engine {
 	}
 	
 	process(template, payload = {}, options = {}) {
-		
-		let out = []
-		const opts = {
+		return renderWithPlugins(this, () => this.parse(template, {
 			...options,
 			payload,
 			tags: this.plugins,
 			engine: this
-		}
-		
-		const parsed = this.parse(template, opts)
-		
-		parsed.forEach(item => {
-			out.push(item.render)
-		})
-		
-//		this.setDelimiters()
-		
-		let result = out.join('')
-		
-		return result
-		
+		}).map(item => item.render).join(''))
 	}
-	
+
 	renderTo(selector, template, payload) {
-		const html = this.process(template, payload)
 		const node = typeof selector === 'string' ? document.querySelector(selector) : selector
+		const html = renderWithPlugins(this, () => this.process(template, payload), { target: node })
 		node.innerHTML = html
 		this.onRender(node)
 		return node
@@ -214,18 +203,19 @@ class Engine {
 			engine: this
 		}
 		
-		return plugin.processor(req)
+		return this.dispatchPlugin(plugin, req)
 		
 	}
 	
-	use(pluginOrArray) {
-		// Accept a single plugin or an array of plugins
-		const plugins = Array.isArray(pluginOrArray) ? pluginOrArray : [pluginOrArray];
-	
-		for (const plugin of plugins) {
-			if (!plugin || !plugin.name) {
+	use(...plugins) {
+		for (const plugin of plugins.flat()) {
+			if (!plugin || typeof plugin.name !== 'string' || !plugin.name) {
 				console.warn("Skipped plugin: missing 'name' property.", plugin);
 				continue;
+			}
+			if (!hasPluginHandler(plugin)) {
+				console.warn(`Skipped plugin "${plugin.name}": expected onProcess, onServer, or onBrowser.`)
+				continue
 			}
 	
 			// Add original plugin (variant = 'original')
@@ -234,8 +224,9 @@ class Engine {
 			this.tags[plugin.name] = original;
 	
 			// Set up aliases if provided
-			if (Array.isArray(plugin.aliases)) {
-				for (const alias of plugin.aliases) {
+			if (plugin.aliases) {
+				const aliases = Array.isArray(plugin.aliases) ? plugin.aliases : [plugin.aliases]
+				for (const alias of aliases) {
 					const aliasPlugin = { ...plugin, name: alias, alias, variant: 'alias' };
 					this.plugins[alias] = aliasPlugin;
 					this.tags[alias] = aliasPlugin;
@@ -265,22 +256,15 @@ class Engine {
 		
 //		if(!this.options.flush_comments){ return text }
 		
-		// Remove single-line comments
-		text = text.replace(/(?<!:)(\/\/[^\n]*)/g, '')
-		
-		// Remove multi-line C-style comments
-		text = text.replace(/\/\*[\s\S]*?\*\//g, '')
-		
-		// Remove multi-line HTML comments
-		text = text.replace(/<!--[\s\S]*?-->/g, '')
-		
-		return text
+		return transformOutsideLiteralBlocks(this, text, source => source.replace(/(?<!:)(\/\/[^\n]*)/g, '')
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.replace(/<!--[\s\S]*?-->/g, ''))
 		
 	}
 	
 	removeLeadingTabs(text) {
 		if(!this.options.removeTabs){ return text }
-		return text.replace(/^\t+/gm, '')
+		return transformOutsideLiteralBlocks(this, text, source => source.replace(/^\t+/gm, ''))
 	}
 	
 	

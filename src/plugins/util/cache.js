@@ -8,38 +8,37 @@ export default {
 	name: 'cache',
 	author: 'Jesse Traynham',
 	category: 'Util',
-	description: 'Automatically caches the content between the cache tags. If the same content is encountered again, the cached version is used. The cache is automatically invalidated and refreshed when the content changes. Optionally, old cache files can be cleaned up.',
 	kind: 'container',
-	syntax: "[cache] ... [/cache]",
 	version: '1.0.0',
-	
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'any',
-			required: true,
-			description: 'The content to be cached.'
-		}
-	],
-	
-	// Examples for usage
-	examples: [
-		{
-			code: "[cache]This is some content to cache[/cache]",
-			result: "This is some content to cache",
-			comment: "The content will be cached."
-		}
-	],
-	
+
 	// Settings
 	settings: {
 		cacheFolder: './cache',  // Directory to store cache files
 		cacheDuration: 7,        // Maximum age of cache files in days
 		cacheCleanup: false      // Whether to always perform cleanup of old cache files
 	},
-	
-	processor(req) {
+
+	docs: {
+		description: 'Automatically caches the content between the cache tags. If the same content is encountered again, the cached version is used. The cache is automatically invalidated and refreshed when the content changes. Optionally, old cache files can be cleaned up.',
+		syntax: "[cache] ... [/cache]",
+		content: [
+			{
+				name: 'content',
+				type: 'any',
+				required: true,
+				description: 'The content to be cached.'
+			}
+		],
+		examples: [
+			{
+				code: "[cache]This is some content to cache[/cache]",
+				result: "This is some content to cache",
+				comment: "The content will be cached."
+			}
+		]
+	},
+
+	onServer(req) {
 		
 		let { cacheFolder, cacheDuration, cacheCleanup } = this.settings
 		
@@ -78,6 +77,10 @@ export default {
 		
 	},
 	
+	onBrowser({ content }) {
+		return content
+	},
+
 	// Function to generate a checksum from a string
 	getChecksum(str) {
 		return crypto

@@ -4,37 +4,36 @@ export default {
 	name: 'random',
 	author: 'Your Name', // Replace with your name
 	category: 'Array/Text',
-	description: 'Selects a random element from an array or a random character from a string.',
 	version: '1.0.0',
-	syntax: '[random: property.path]',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'any',
-			required: true,
-			description: 'The input value, which should be an array or a string.'
-		}
-	],
-
-	// Examples for usage
-	examples: [
-		{
-			payload: "{ fruits: ['Apple', 'Banana', 'Dragon'] }",
-			input: '[random: fruits]',
-			output: 'Dragon', // Output can be any of the array elements
-			note: 'Output can be any of the array elements, as it is selected randomly.'
-		},
-		{
-			input: "[random: 'What letter will it pick?']",
-			output: 't', // Output can be any of the string characters
-			note: 'Output can be any of the string characters, as it is selected randomly.'
-		},
-	],
+	docs: {
+		description: 'Selects a random element from an array or a random character from a string.',
+		syntax: '[random: property.path]',
+		content: [
+			{
+				name: 'content',
+				type: 'any',
+				required: true,
+				description: 'The input value, which should be an array or a string.'
+			}
+		],
+		examples: [
+			{
+				payload: "{ fruits: ['Apple', 'Banana', 'Dragon'] }",
+				template: '[random: fruits]',
+				output: 'Dragon', // Output can be any of the array elements
+				note: 'Output can be any of the array elements, as it is selected randomly.'
+			},
+			{
+				template: "[random: 'What letter will it pick?']",
+				output: 't', // Output can be any of the string characters
+				note: 'Output can be any of the string characters, as it is selected randomly.'
+			},
+		]
+	},
 
 	// Processor logic
-	processor(req) {
+	onProcess(req) {
 		
 		let content = req.content
 		

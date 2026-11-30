@@ -1,176 +1,97 @@
 export default {
-	
-	// Basic Information
 	name: 'man',
 	author: 'Jesse Traynham',
 	category: 'Info',
-	description: 'Display a manual.',
 	kind: 'single',
-	syntax: '[man: "plugin"]',
 	version: '1.0.0',
 
 	docs: {
+		description: 'Display the manual for a plugin.',
+		syntax: "[man: 'plugin']",
 		flags: {
-			'html': 'Return out put in html',
-			'text': 'Return out put in text',
-			'markdown': 'Return out put in markdown'
-		}
+			html: 'Render HTML. This is the default.',
+			text: 'Reserved for text output.',
+			markdown: 'Reserved for Markdown output.'
+		},
+		content: [
+			{ name: 'plugin', type: 'string', required: true, description: 'Name of the plugin to document.' }
+		]
 	},
 
-	// Content and Params details
-	content: [], // No content needed as this works based on the request path
+	onProcess(req) {
+		const plugin = req.engine.plugins[req.content]
 
-
-	// Examples for usage
-	examples: [
-		{
-			payload: { _request: { path: '/home/about' } },
-			input: '[breadcrumbs]',
-			output: '<div style="--bs-breadcrumb-divider: \'›\';" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/home">home</a></li><li class="breadcrumb-item">about</li></ol></div>',
-			note: 'This example shows how breadcrumb navigation is generated for the path "/home/about".'
-		}
-	],
-
-
-	
-	processor(req) {
-		
-		let plugin = req.engine.plugins[req.content]
-		
-		if(!plugin){
+		if (!plugin) {
 			console.log(`${req.content} not found`)
 			return `${req.content} not found`
 		}
-		
-		if(!plugin.docs){
+
+		if (!plugin.docs) {
 			console.log(`${req.content} docs not found`)
 			return `${req.content} docs not found`
 		}
-		
-		let { flags } = req.cargo
-		
-		// TEXT
-		if(flags.includes('text')){
-			return this.onText(plugin, req)
-			//return console.log('do text format')
-		}
-		
-		// MARKDOWN
-		if(flags.includes('markdown')){
-			return this.onMarkdown(plugin, req)
-			//return console.log('do markdown format')
-		}
-		
-		// HTML
-			//console.log('do html format')
-		
+
+		const { flags } = req.cargo
+		if (flags.includes('text')) return this.onText(plugin)
+		if (flags.includes('markdown')) return this.onMarkdown(plugin)
 		return this.onHTML(plugin, req)
-		
-		//let theThing = req.engine.plugins[req.content]
-		
-
-		
-		//return req.content + ' content to come.'
-		
-
 	},
-	
+
 	onText(plugin) {
 		console.log(`...doing man text for ${plugin.name}`)
 	},
-	
+
 	onMarkdown(plugin) {
 		console.log(`...doing man markdown for ${plugin.name}`)
 	},
-	
-	onHTML(plugin, req) {
-		
-		console.log(`...doing man html for ${plugin.name}`)
-		
-		let template = `
-			
-			[markdown]
-				
-				# [name] ([version])
-				
-				[if: description]
-				> [description]
-				[/if]
-				
-				---
-					
-				| Field         | Value      |
-				|---------------|------------|
-				| **Author**    | [author]   |
-				| **Category**  | [category] |
-				| **Kind**      | [kind]     |
-				| **Aliases**   | [aliases]  |
-				
-				## Syntax
-				[encode_delimiters: docs.syntax]
-				
-				## Flags
-				
-				[if: docs.flags]
-					| Field         | Value      |
-					|---------------|------------|
-					[each: flag using docs.flags]
-						| **-[flag.key]**   | [flag.value]  |
-					[/each]
-				[else]
-					_None_
-				[/if]
-				
-				## Content
-				
-				[if: kind == 'container']
-					The **content** of a container tag is the portion between the opening and closing tags.
-				[/if]
-				
-				[if: docs.content]
-					[each: field using docs.content]
-						| Field         | Value      |
-						|---------------|------------|
-						| **Type**          | [field.type]         |
-						| **Required**      | [field.required]     |
-						| **Description**   | [field.description]  |
-					[/each]  
-				[else]
-					_None_
-				[/if]
-				
-				tess
-				[if: docs.examples]ting
-					[each: example using docs.examples]						
-						| Field         | Value      |
-						|---------------|------------|
-						| **Payload**   | [example.payload]               |
-						| **Template**  | [code][example.template][/code] |
-						| **Output**    | [example.output]                |
-						| **Note**      | [example.note]                  |
-					[/each]  
-				[/if]
-				
-				
-			[/markdown]
-			
-			`
-			/*	
-				### Content
-				[docs.content]
-				
-				###Examples
-				[stringify: docs.examples]
-				
-			
-		`*/
-		
-		let output = req.engine.process(template, plugin)
-		
-		
-		return output
-		
-	}
-	
 
+	onHTML(plugin, req) {
+		const { docs } = plugin
+		const escape = value => {
+			const content = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value ?? '')
+			return req.engine.runPlugin('escape_html', { content })
+		}
+		const code = value => `<pre><code>${escape(value)}</code></pre>`
+		const table = (columns, rows) => {
+			if (!rows.length) return '<p><em>None</em></p>'
+			const head = columns.map(column => `<th>${column}</th>`).join('')
+			const body = rows.map(row => `<tr>${row.map(value => `<td>${escape(value)}</td>`).join('')}</tr>`).join('\n')
+			return `<table><thead><tr>${head}</tr></thead><tbody>\n${body}\n</tbody></table>`
+		}
+		const fields = items => table(['Name', 'Type', 'Required', 'Description'], (items ?? []).map(field => [
+			field.name,
+			Array.isArray(field.type) ? field.type.join(', ') : field.type,
+			field.required,
+			field.description
+		]))
+		const examples = (docs.examples ?? []).map(example => [
+			code(example.template ?? example.input),
+			example.payload !== undefined ? '<p>Payload</p>' + code(example.payload) : '',
+			example.output !== undefined ? '<p>Output</p>' + code(example.output) : '',
+			example.note ? `<p>${escape(example.note)}</p>` : ''
+		].join('')).join('\n')
+
+		const heading = plugin.version ? `${plugin.name} (${plugin.version})` : plugin.name
+		const description = docs.description ?? plugin.description
+		return [
+			`<h1>${escape(heading)}</h1>`,
+			description ? `<p>${escape(description)}</p>` : '',
+			table(['Field', 'Value'], [
+				['Author', plugin.author],
+				['Category', plugin.category],
+				['Kind', plugin.kind],
+				['Aliases', [].concat(plugin.aliases ?? []).join(', ')]
+			]),
+			'<h2>Syntax</h2>',
+			code(docs.syntax),
+			'<h2>Flags</h2>',
+			table(['Flag', 'Description'], Object.entries(docs.flags ?? {}).map(([flag, text]) => [`-${flag}`, text])),
+			'<h2>Content</h2>',
+			fields(docs.content),
+			'<h2>Parameters</h2>',
+			fields(docs.params),
+			'<h2>Examples</h2>',
+			examples || '<p><em>None</em></p>'
+		].join('\n')
+	}
 }

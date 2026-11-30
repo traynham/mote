@@ -4,33 +4,33 @@ import path from 'path'
 import JSON6 from 'json-6'
 import Lorry from '@jessetraynham/lorry'
 
-
 export default {
 	
 	// Basic Information
 	name: 'importJSON',
 	author: 'Jesse Traynham',
 	category: 'Util',
-	description: 'Imports a JSON file and adds it the to the payload using the provided name or "JSON" by default.',
 	kind: 'single',
-	syntax: "[importJSON: 'path/to/file.json'] or [importJSON: name using 'path/to/file.json']",
 	version: '1.0.0',
-	
-	// Examples for usage
-	examples: [
-		{
-			input: "[importJSON: 'data/user.json']",
-			output: "The content of user.json is now accessible through [JSON] in the template. Example: `[JSON.name]`",
-			note: "Import JSON file content."
-		},
-		{
-			input: "[importJSON: user using data/user.json]",
-			output: "The content of user.json is now accessible through [user] in the template. Example: `[user.name]`",
-			note: "Import JSON file content and assign it to a specific name."
-		},
-	],
-	
-	processor(req) {
+
+	docs: {
+		description: 'Imports a JSON file and adds it the to the payload using the provided name or "JSON" by default.',
+		syntax: "[importJSON: 'path/to/file.json'] or [importJSON: name using 'path/to/file.json']",
+		examples: [
+			{
+				template: "[importJSON: 'data/user.json']",
+				output: "The content of user.json is now accessible through [JSON] in the template. Example: `[JSON.name]`",
+				note: "Import JSON file content."
+			},
+			{
+				template: "[importJSON: user using 'data/user.json']",
+				output: "The content of user.json is now accessible through [user] in the template. Example: `[user.name]`",
+				note: "Import JSON file content and assign it to a specific name."
+			},
+		]
+	},
+
+	onServer(req) {
 		
 		// Extract the name and path from the request cargo. If not specified, set defaults.
 		let name = req.cargo?.using?.name || 'JSON'

@@ -4,55 +4,55 @@ export default {
 	name: 'each',
 	author: 'Jesse Traynham',
 	category: 'Iteration',
-	description: 'Iterate over an array or an object.',
 	kind: 'container',
-	syntax: '[each: items]\n\tYour content here\n[/each]',
+	ownsContent: true,
 	version: '1.0.0',
-	
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'The template to process for each iteration.'
-		}
-	],
-	params: [
-		{
-			name: 'items',
-			type: ['array', 'object'],
-			required: true,
-			description: 'The array or object to iterate over.'
-		}
-	],
-	
-	// Examples for usage
-	examples: [
-		{
-			payload: {
-				"user": {
-					"hobbies": ["Reading", "Coding", "Music"]
-				}
-			},
-			input: '[each: user.hobbies]\n\t- [value]\n[/each]',
-			output: '\\t- Reading\\n\\t- Coding\\n\\t- Music',
-			note: 'Iterates over the array "user.hobbies" and prints each value.'
-		},
-		{
-			payload: {
-				"items": {
-					"name": "John Doe",
-					"age": 30
-				}
-			},
-			input: '[each: items]\n\t[key]: [value]\n[/each]',
-			output: '\\tname: John Doe\\n\\tage: 30',
-			note: 'Iterates over the object "items" and prints each key-value pair.'
-		}
-	],
 
-	processor(req) {
+	docs: {
+		description: 'Iterate over an array or object. Use [index] for the zero-based position and [loop.count] for the one-based position.',
+		syntax: '[each: items]\n\tYour content here\n[/each]',
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'The template to process for each iteration.'
+			}
+		],
+		params: [
+			{
+				name: 'items',
+				type: ['array', 'object'],
+				required: true,
+				description: 'The array or object to iterate over.'
+			}
+		],
+		examples: [
+			{
+				payload: {
+					"user": {
+						"hobbies": ["Reading", "Coding", "Music"]
+					}
+				},
+				template: '[each: user.hobbies]\n\t- [value]\n[/each]',
+				output: "- Reading\n- Coding\n- Music\n",
+				note: 'Iterates over the array "user.hobbies" and prints each value.'
+			},
+			{
+				payload: {
+					"items": {
+						"name": "John Doe",
+						"age": 30
+					}
+				},
+				template: '[each: items]\n\t[key]: [value]\n[/each]',
+				output: "name: John Doe\nage: 30\n",
+				note: 'Iterates over the object "items" and prints each key-value pair.'
+			}
+		]
+	},
+
+	onProcess(req) {
 		
 		let payload = {...req.payload}
 		
@@ -64,39 +64,33 @@ export default {
 			iterable = req.cargo.using.value
 		}
 		
-		if(!iterable){ return '' }
-		
-		let output = ''
-		
-		if (Array.isArray(iterable)) {
-			
-			iterable.forEach((item, index) => {
-				payload.value = item
-				payload.index = index
-				payload[name] = item
-				//output += req.engine.process(req.content, payload)
-				output += req.engine.process(req.contentRaw, payload)
-			})
-			
-		} else if (typeof iterable === 'object') {
-			
-			Object.entries(iterable).forEach(([key, value], index) => {
-				
+		if (!iterable || typeof iterable !== 'object') return ''
+
+		const isArray = Array.isArray(iterable)
+		const entries = isArray ? iterable.flatMap((value, index) => [[index, value]]) : Object.entries(iterable)
+		return entries.map(([key, value], position) => {
+			const index = isArray ? key : position
+			payload.value = value
+			payload.index = index
+			payload.loop = {
+				index,
+				count: position + 1,
+				first: position === 0,
+				last: position === entries.length - 1,
+				length: entries.length
+			}
+
+			if (isArray) {
+				payload[name] = value
+			} else {
 				payload.name = key
 				payload.key = key
-				payload.value = value
-				payload.index = index
-				payload[name] = {key, value}
-				
-				//output += req.engine.process(req.content, payload)
-				output += req.engine.process(req.contentRaw, payload)
-				
-			})
-			
-		}
-		
-	return output
-		
+				payload[name] = { key, value }
+			}
+
+			return req.engine.process(req.contentRaw, payload)
+		}).join('')
+
 	}
   
 }

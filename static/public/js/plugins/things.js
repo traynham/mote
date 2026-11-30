@@ -4,11 +4,10 @@ export default
 		name: 'echo',
 		author: 'Jesse Traynham',
 		version: '1.0.0',
-		description: 'Repeat after me',
-		syntax: '[echo value]',
+		docs: { description: 'Return the supplied value.', syntax: '[echo: value]' },
 		category: 'Things',
 		kind: 'single',
-		processor(req) {
+		onProcess(req) {
 			
 			return req.content
 			
@@ -19,11 +18,10 @@ export default
 		name: 'double',
 		author: 'Jesse Traynham',
 		version: '1.0.0',
-		description: 'duplicate me',
-		syntax: '[double value]',
+		docs: { description: 'Return the supplied value twice.', syntax: '[double: value]' },
 		category: 'Things',
 		kind: 'single',
-		processor(req) {
+		onProcess(req) {
 			
 			return req.content + ' ' + req.content
 			

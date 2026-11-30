@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Add a command-line renderer with JSON payloads, standard input, and file output.
+- Add typed `[var]` assignments and `[while]` loops with per-iteration metadata.
+- Collect `[css]` blocks from views, layouts, and includes into one stylesheet.
+- Document inline plugin calls such as `[page.title.upper()]` as value transformers.
+- Standardize plugin dispatch on `onProcess()`, `onServer()`, and
+  `onBrowser()`. Keep `processor()` as a fallback for existing packages.
+- Add `loop.first`, `loop.last`, `loop.index`, and `loop.length` alongside
+  the one-based `loop.count` in `[each]`.
+- Reserve HTML element names for markup and support void elements. Use
+  `[$title]` to read a payload key that shares a tag name.
+- Preserve inline Markdown links and images alongside Mote tags. Add
+  optional wiki-link resolution for both Node and the browser.
+- Resolve shared Node page values before rendering with Express overrides,
+  view declarations, frontmatter, and layout defaults. Scope include
+  metadata to the include.
+- Support plugin packages that export an array on Node and in the browser.
+  Standardize plugin manuals under `docs` and document supported flags.
+- Fix conditionals with negative numbers and preserve brackets in complete
+  HTML style and script blocks.
+
 ## 1.0.0-beta.4
 
 - Replace gray-matter with the maintained `@11ty/gray-matter` 2.x fork using

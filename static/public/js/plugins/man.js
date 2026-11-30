@@ -4,36 +4,15 @@ export default {
 	name: 'man',
 	author: 'Jesse Traynham',
 	category: 'Info',
-	description: 'Display a manual.',
 	kind: 'single',
-	syntax: '[man: "plugin"]',
 	version: '1.0.0',
 
 	docs: {
-		flags: {
-			'html': 'Return out put in html',
-			'text': 'Return out put in text',
-			'markdown': 'Return out put in markdown'
-		}
+		description: 'Demonstrate registering a local plugin with the same name as a built-in.',
+		syntax: "[man: 'plugin']"
 	},
 
-	// Content and Params details
-	content: [], // No content needed as this works based on the request path
-
-
-	// Examples for usage
-	examples: [
-		{
-			payload: { _request: { path: '/home/about' } },
-			input: '[breadcrumbs]',
-			output: '<div style="--bs-breadcrumb-divider: \'›\';" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/home">home</a></li><li class="breadcrumb-item">about</li></ol></div>',
-			note: 'This example shows how breadcrumb navigation is generated for the path "/home/about".'
-		}
-	],
-
-
-	
-	processor(req) {
+	onProcess(req) {
 		
 		return 'THIS is THE man.'
 		

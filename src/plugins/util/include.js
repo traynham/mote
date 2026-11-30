@@ -1,36 +1,32 @@
 import fs from 'fs'
 import path from 'path'
 
-
 export default {
 	
 	// Basic Information
 	name: 'include',
 	author: 'Jesse Traynham',
 	category: 'Util',
-	description: 'Include a template partial from a specified file and merge it with the current template.',
 	kind: 'single',
-	syntax: "[include: 'path/to/partial']",
 	version: '1.0.0',
-	
-	// Examples for usage
-	examples: [
-		{
-			input: "[include: 'partials/header.synth']\nWelcome to our website!\n[include: 'partials/footer.synth']\n",
-			output: "Heder and footer text retrieved.",
-			note: "Include file content from partials."
+
+	docs: {
+		flags: {
+			removeTabs: 'Remove tabs from the included source on Node.',
+			markdown: 'Render the included source as Markdown in the browser.'
 		},
-	],
-	
-	processor(req) {
-		if (req.engine.env.platform === 'node') {
-			return this.onProcessNode(req)
-		} else {
-			return this.onProcessBrowser(req)
-		}
+		description: 'Include a template partial from a specified file and merge it with the current template.',
+		syntax: "[include: 'path/to/partial']",
+		examples: [
+			{
+				template: "[include: 'partials/header.synth']\nWelcome to our website!\n[include: 'partials/footer.synth']\n",
+				output: "Heder and footer text retrieved.",
+				note: "Include file content from partials."
+			},
+		]
 	},
-	
-	onProcessNode(req) {
+
+	onServer(req) {
 		
 		// TODO: Add ability to get from a url using fetch?
 		
@@ -62,14 +58,18 @@ export default {
 		
 		// Process the included file content using the engine, passing in the file's content and the payload.
 		// This allows nested includes and processing of other tags within the included file.
-		const mergedContent = req.engine.process(fileContent, req.payload)
+		const partial = req.engine.readPageTemplate(fileContent, { defaultsOnly: true })
+		const payload = Object.keys(partial.page).length
+			? { ...req.payload, page: { ...req.payload.page, ...partial.page } }
+			: req.payload
+		const mergedContent = req.engine.process(partial.content, payload)
 		
 		// Return the processed content of the included file.
 		return mergedContent
 		
 	},
 
-	onProcessBrowser(req) {
+	onBrowser(req) {
 		
 		if (!req.content) return 'ERROR: No file specified for include tag'
 		
@@ -78,7 +78,7 @@ export default {
 		const processed = req.engine.process(content, req.payload)
 		
 		if(req.cargo.flags.includes('markdown')){
-			return req.engine.runPlugin('markdown', { content: processed})
+			return req.engine.runPlugin('markdown', { content: processed, payload: req.payload })
 		} else {
 			return processed
 		}

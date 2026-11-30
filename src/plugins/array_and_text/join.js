@@ -4,10 +4,14 @@ export default {
 	
 	author: 'Jesse Traynham',
 	category: 'Array/Text',
-	description: 'Joins the elements of an array with a specified separator. If no separator is specified, the elements are joined with a comma followed by a space.',
 	kind: 'single',
 	version: '1.0.0',
+	settings: {
+		delimiter: ', ' // Default delimiter to use to join.
+	},
+
 	docs: {
+		description: 'Joins the elements of an array with a specified separator. If no separator is specified, the elements are joined with a comma followed by a space.',
 		content: [
 			{
 				name: 'content',
@@ -24,36 +28,30 @@ export default {
 				description: 'The string used to separate the elements in the array. If not provided, a comma and a space are used as the default.'
 			}
 		],
-		
 		examples: [
-/*	
+/*
 			{
-				input: "[join('-') myNumbers]",
+				template: "[join('-') myNumbers]",
 				output: '1-2-3',
 				note: `Joins an array of numbers with a hyphen, assuming payload is \\{myNumbers: [1, 2, 3]}`
 			},
 			{
-				input: "[join(', ') myFruit]",
+				template: "[join(', ') myFruit]",
 				output: 'Apple, Orange, Grape',
 				note: `Joins an array of fruits with a comma and a space, assuming payload is {myFruit: ['Apple', 'Orange', 'Grape']}`
 			},
 			{
-				input: "[join('') myFruit]",
+				template: "[join('') myFruit]",
 				output: 'AppleOrangeGrape',
 				note: "Joins an array of fruits with no separator, assuming payload is {myFruit: ['Apple', 'Orange', 'Grape']}"
 			}
 */
 		],
-		
-		syntax: '[join(delimiter) array]',
-		type: ['array'],
-		
+		syntax: '[join(delimiter): array]',
+		type: ['array']
 	},
-	settings: {
-		delimiter: ', ' // Default delimiter to use to join.
-	},
-	
-	processor(req){
+
+	onProcess(req){
 		
 		if (typeof req.content === 'string') {
 			return req.content

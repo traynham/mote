@@ -1,7 +1,22 @@
 import { describe, expect, test } from '@jest/globals'
 import TextSynth from '../index.js'
+import { Engine as BrowserEngine } from '../../../src/dist/engine.js'
 
 const textSynth = await TextSynth()
+
+test.each([
+	['Node', source => textSynth.merge(source.template, source.payload)],
+	['browser', source => new BrowserEngine().process(source.template, source.payload)]
+])('keeps HTML tags and explicit payload lookups distinct on %s', (platform, render) => {
+	const template = '[main][title][$title][/title][p][page.title] / [site.title][/p][br][img: src="/cover.png"][/main]'
+	const payload = { title: 'Document', page: { title: 'Page' }, site: { title: 'Site' } }
+	expect(render({ template, payload })).toBe('<main><title>Document</title><p>Page / Site</p><br><img src="/cover.png"></main>')
+	expect(render({ template: '[$site.title] / [$missing]', payload })).toBe('Site / ')
+})
+
+test('supports the HTML var element alongside the assignment plugin', () => {
+	expect(textSynth.merge("[var: value = 'x'][var]([$value])[/var]")).toBe('<var>(x)</var>')
+})
 
 // Turning off console.
 //console.log = () => {}

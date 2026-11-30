@@ -3,33 +3,32 @@ export default {
 	name: 'escape_html',
 	author: 'Jesse Traynham',
 	category: 'Encoding',
-	description: 'Escapes HTML entities in a string to prevent code injection.',
 	kind: 'single',
-	syntax: '[escapeHtml: property.path]',
 	version: '1.0.0',
 
-	// Params details
-	params: [
-		{
-			name: 'property.path',
-			type: 'string',
-			required: true,
-			description: 'The path to the property to escape HTML characters.'
-		}
-	],
-
-	// Examples for usage
-	examples: [
-		{
-			payload: "{ text: '<div>Hello</div>' }",
-			input: "[escapeHtml: text]",
-			output: '&lt;div&gt;Hello&lt;/div&gt;',
-			note: 'HTML tags are escaped to prevent code injection.'
-		}
-	],
+	docs: {
+		description: 'Escapes HTML entities in a string to prevent code injection.',
+		syntax: '[escape_html: property.path]',
+		params: [
+			{
+				name: 'property.path',
+				type: 'string',
+				required: true,
+				description: 'The path to the property to escape HTML characters.'
+			}
+		],
+		examples: [
+			{
+				payload: "{ text: '<div>Hello</div>' }",
+				template: "[escape_html: text]",
+				output: '&lt;div&gt;Hello&lt;/div&gt;',
+				note: 'HTML tags are escaped to prevent code injection.'
+			}
+		]
+	},
 
 	// Processor logic
-	processor(req) {
+	onProcess(req) {
 
 		let escapeCodes = {
 			'&': '&amp;',

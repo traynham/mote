@@ -35,9 +35,11 @@ export default {
   //coverageDirectory: "coverage",
 
   // An array of regexp pattern strings used to skip coverage collection
-  // coveragePathIgnorePatterns: [
-  //   "/node_modules/"
-  // ],
+  coveragePathIgnorePatterns: [
+    '/node_modules/',
+    // Generated copies of grammar.peggy, the built-in plugins, and the browser engine.
+    '/src/dist/(grammar|plugins|mote)\\.js$'
+  ],
 
   // Indicates which provider should be used to instrument code for coverage
   coverageProvider: "v8",

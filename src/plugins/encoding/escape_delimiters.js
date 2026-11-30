@@ -3,34 +3,32 @@ export default {
 	// Basic Information
 	name: 'escape_delimiters',
 	author: 'Jesse Traynham',
-	description: 'Escapes TextSynth tag delimiters in the provided content.',
 	version: '1.0.0',
 	category: 'Encoding',
 	kind: 'single',
-	syntax: '[escape_delimiters: property.path]',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'Content within which the delimiters need to be escaped.'
-		}
-	],
-
-	// Examples for usage
-	examples: [
-		{
-			payload: "{ text: '[uppercase 'boom']' }",
-			input: '[escape_delimiters text]',
-			output: '&amp;lbrack;uppercase \'boom\'&amp;rbrack;',
-			note: 'The delimiters within the text have been replaced by their escape sequences.'
-		},
-	],
+	docs: {
+		description: 'Escapes TextSynth tag delimiters in the provided content.',
+		syntax: '[escape_delimiters: property.path]',
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'Content within which the delimiters need to be escaped.'
+			}
+		],
+		examples: [
+			{
+				payload: {"text":"[uppercase: \"boom\"]"},
+				template: "[escape_delimiters: text]",
+				output: "[uppercase: \"boom\"]"
+			}
+		]
+	},
 
 	// Processor logic
-	processor(req) {
+	onProcess(req) {
 		
 		if(!req.content) { return req.content }
 		if(typeof req.content !== 'string') { return req.content }

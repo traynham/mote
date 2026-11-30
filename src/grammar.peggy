@@ -3,6 +3,8 @@
 	var { DEBUG, engine, payload, tags } = options
 
 	const MERGE_STOP_WORDS = new Set(['else'])
+	const openContainers = []
+	const rawContainers = []
 	
 	function isSingle(tag) {
 		if(MERGE_STOP_WORDS.has(tag)) return false
@@ -96,7 +98,7 @@
 				const plugin = tags[segment.name]
 				
 				// ON INVALID PLUGIN
-				if (!plugin || typeof plugin.processor !== 'function') {
+				if (!plugin) {
 					debug('PLUGIN NOT FOUND', `Plugin "${segment.name}" not found or invalid—skipped.`)
 					continue
 				}
@@ -106,9 +108,10 @@
 					debug('PLUGIN SKIPPED', `Plugin "${segment.name}" is a container and was skipped in value chain.`)
 					continue
 				}
-				value = plugin.processor({
+				value = engine.dispatchPlugin(plugin, {
 					content: value,
 					payload,
+					engine,
 					params: segment.args?.map(a => a.value !== undefined ? a.value : a)
 				})
 			}
@@ -219,10 +222,16 @@ start "Start"
 expression "Expression"
 	=	@( rawCodeElement )
 	/	@( text )
+	/	@( forcedLookup )
+	/	@( markdownLabel )
+	/	@( wikiLink )
+	/	@( htmlVariableTag )
+	/	@( varTag )
 	/	@( tag )
 	/	@( mal )
 	/	@( containerTag )
 	/	@( merge )
+	/	@( cssAttributeSelector )
 	/	@( bracketText )
 
 rawCodeElement "Raw Code Element"
@@ -237,12 +246,158 @@ rawCodeElement "Raw Code Element"
 		}
 
 scriptElement "Script Element"
-	=	"<script" (!">" .)* ">" (!"</script>" .)* "</script>"
+	=	"<script"i htmlTagEnd (!scriptClose .)* scriptClose
 
 styleElement "Style Element"
-	=	"<style" (!">" .)* ">" (!"</style>" .)* "</style>"
+	=	"<style"i htmlTagEnd (!styleClose .)* styleClose
+
+htmlTagEnd
+	=	([ \t\r\n] (quotedText / [^"'>])*)? ">"
+
+scriptClose
+	=	"</script"i _ ">"
+
+styleClose
+	=	"</style"i _ ">"
+
+// Leave inline Markdown labels intact while allowing tags in the destination.
+markdownLabel "Markdown Link or Image Label"
+	=	!("[" ("/" identifier / "else") _ "]")
+		literal:$(markdownBrackets) &markdownDestination
+		&{
+			const opening = /^\[([a-zA-Z_]\w*)(?=[:\s\]])/.exec(literal)
+			if (opening?.[1] === 'else' && openContainers.includes('if')) return false
+			if (!opening || (!isContainer(opening[1]) && literal !== '[var]')) return true
+			const name = opening[1]
+			const closing = `[/${name}]`
+			let offset = location().end.offset
+			// Reserve closing tags for containers whose bodies we are already parsing.
+			for (const container of openContainers) {
+				if (container !== name) continue
+				const index = input.indexOf(closing, offset)
+				if (index === -1) return true
+				offset = index + closing.length
+			}
+			return !input.includes(closing, offset)
+		}
+		{
+			return {
+				type: 'text',
+				value: literal,
+				text: literal,
+				render: literal
+			}
+		}
+
+markdownBrackets
+	=	"[" (markdownEscape / markdownBrackets / [^\[\]\r\n])* "]"
+
+markdownDestination
+	=	"(" (markdownEscape / markdownDestination / [^()\r\n])* ")"
+
+markdownEscape
+	=	"\\" [\\\[\]()]
+
+wikiLink "Wiki Link"
+	=	literal:$("[[" [^\[\]\r\n]+ "]]") {
+			return { type: 'text', value: literal, text: literal, render: literal }
+		}
+
+// Attribute comparisons have a distinct syntax from Mote tags.
+cssAttributeSelector "CSS Attribute Selector"
+	=	literal:$("[" _ [-a-zA-Z_][a-zA-Z0-9_-]* _ [~|^$*]? "=" _
+		(bracketQuotedText / [-a-zA-Z0-9_]+) ([ \t]+ [isIS])? _ "]") {
+			return { type: 'text', value: literal, text: literal, render: literal }
+		}
 
 // MERGE
+forcedLookup "Explicit Payload Lookup"
+	=	"[" _ "$" key:$([a-zA-Z_] [a-zA-Z0-9_]* ("." [a-zA-Z0-9_]+)*) _ "]" {
+			return { render: _getValueFromPath(key, payload), text: text() }
+		}
+
+// The HTML var element shares its name with Mote's assignment plugin.
+htmlVariableTag
+	=	"[var]" &{ return input.includes('[/var]', location().end.offset) }
+		content:expression* "[/var]" {
+			const render = content.map(item => item.render).join('')
+			return { render: `<var>${render}</var>`, text: text() }
+		}
+
+rawContainerClose
+	=	"[/" name:identifier "]" &{ return rawContainers.at(-1) === name.value }
+
+rawTemplatePart
+	=	scriptElement
+	/	styleElement
+	/	literalContainer
+	/	"[ignore]" (!"[/ignore]" .)* "[/ignore]"
+	/	escapedChar
+	/	markdownBrackets
+	/	.
+
+rawIfNested
+	=	"[if:" (bracketQuotedText / markdownBrackets / [^\[\]])* "]"
+		(!"[/if]" (rawIfNested / rawOwnedNested / rawTemplatePart))* "[/if]"
+
+rawIfPart
+	=	!("[else:" / "[else]" / "[/if]") (rawIfNested / rawOwnedNested / rawTemplatePart)
+
+rawOwnedPart
+	=	!rawContainerClose (rawOwnedNested / rawTemplatePart)
+
+rawOwnedNested
+	=	"[" name:identifier &{ return tags?.[name.value]?.ownsContent }
+		(bracketQuotedText / markdownBrackets / [^\[\]])* "]"
+		&{ rawContainers.push(name.value); return true }
+		rawOwnedPart*
+		&{ rawContainers.pop(); return true }
+		"[/" close:identifier "]" &{ return close.value === name.value }
+
+literalContainer
+	=	"[" tagName:identifier &{ return isContainer(tagName.value) && tags[tagName.value].body === 'literal' } _ "]"
+		&{ rawContainers.push(tagName.value); return true }
+		body:$((!rawContainerClose .)*)
+		&{ rawContainers.pop(); return true }
+		"[/" close:identifier "]" &{ return close.value === tagName.value } {
+			return { tagName, close, params: [], content: [{ text: body, render: body }] }
+		}
+
+rawContainerParameters
+	=	$((bracketQuotedText / markdownBrackets / [^\[\]\r\n])*)
+
+varTag
+	=	&{ return isSingle('var') } "[var:" _ pairs:varAssignment|1..,delimiter| _ "]" {
+			const cargo = { assignment: Object.fromEntries(pairs) }
+			const req = { name: 'var', cargo, payload, engine }
+			return { render: engine.dispatchPlugin(tags.var, req), text: text() }
+		}
+
+varAssignment
+	=	key:identifier _ "=" _ value:varValue { return [key.value, value] }
+
+varValue
+	=	value:quotedText { return value.value }
+	/	value:$(jsonAssignment) { return JSON.parse(value) }
+	/	"true" !varNameChar { return true }
+	/	"false" !varNameChar { return false }
+	/	"null" !varNameChar { return null }
+	/	"undefined" !varNameChar { return undefined }
+	/	value:$("-"? [0-9]+ ("." [0-9]+)? ([eE] [+-]? [0-9]+)?) !varNameChar {
+			return Number(value)
+		}
+	/	value:objectField { return value.value }
+
+varNameChar
+	=	[a-zA-Z0-9_.]
+
+jsonAssignment
+	=	"{" (jsonAssignment / jsonAssignmentString / [^{}\[\]"])* "}"
+	/	"[" (jsonAssignment / jsonAssignmentString / [^{}\[\]"])* "]"
+
+jsonAssignmentString
+	=	'"' ("\\" . / [^"\\])* '"'
+
 merge "Merge Tag"
 
 	= ternary
@@ -409,7 +564,7 @@ tag "Single Tag"
 				cargo: cargo
 			}
 			
-			let render = tags[tagName.value].processor(req)
+			let render = engine.dispatchPlugin(tags[tagName.value], req)
 			
 			return {
 				render: render,
@@ -431,8 +586,14 @@ mal "Malformed Matches"
 
 container_signatures "Container Signatures"
 
+	=	literalContainer
+	/	"[" tagName:identifier &{ return tags?.[tagName.value]?.voidElements?.includes(tagName.value) }
+		_ params:(":" _ @arguments)? _ "/"? _ "]" {
+			return { tagName, close: tagName, params: params ?? [], content: [] }
+		}
+
 	// SIGNATURE › IGNORE
-	= 	"[ignore]"
+	/ 	"[ignore]"
 			content:(!'[/ignore]' .)*
 		"[/ignore]"
 		{
@@ -446,7 +607,8 @@ container_signatures "Container Signatures"
 		}
 
 	// SIGNATURE › CONTAINER › WITHOUT CONTENT
-	/	"[" tagName:identifier &{ return isContainer(tagName.value) }  ":" _ params:arguments _ "]" _ "[/" close:identifier "]"
+	/	"[" tagName:identifier &{ return isContainer(tagName.value) && !tags[tagName.value].ownsContent }
+		":" _ params:arguments _ "]" _ "[/" close:identifier "]"
 		{
 			debug('TRIGGER :: CONTAINER WITHOUT CONTENT', tagName)
 			return { tagName, close, params, content: [] }
@@ -454,7 +616,7 @@ container_signatures "Container Signatures"
 		
 	// SIGNATURE › CONTAINER › IF
 	/	"[if:" _ cond:ifArguments _ "]" _
-			content:expression*
+			content:$(rawIfPart*)
 			elseIfBranches: (ElseIfBranch)*
 			elseBranches: (ElseBranch)*
 		"[/if]" _
@@ -503,15 +665,31 @@ container_signatures "Container Signatures"
 				tagName: { type: 'identifier', value: 'if' },
 				close: { type: 'identifier', value: 'if' },
 				params: params,
-				content: chosen
+				content: chosen ? [{ render: chosen, text: chosen }] : []
 			}
 			
 		}
 		
 		
+	// The processor owns evaluation of its raw body.
+	/	"[" tagName:identifier &{ return isContainer(tagName.value) && tags[tagName.value].ownsContent }
+		header:(
+			&{ return tags[tagName.value].parameters === 'raw' }
+				raw:(":" @rawContainerParameters)? _ "]" { return { params: [], paramsRaw: raw?.trim() ?? '' } }
+			/ ":" _ params:arguments _ "]" nl { return { params } }
+		)
+		&{ rawContainers.push(tagName.value); return true }
+		body:$(rawOwnedPart*)
+		&{ rawContainers.pop(); return true }
+		"[/" close:identifier "]" nl &{ return close.value === tagName.value } {
+			return { tagName, close, ...header, content: [{ text: body, render: '' }] }
+		}
+
 	// SIGNATURE › CONTAINER › WITH ARGS??
 	/	"[" tagName:identifier &{ return isContainer(tagName.value) }  ":" _ params:arguments _ "]" nl
+			&{ openContainers.push(tagName.value); return true }
 			content:expression*
+			&{ openContainers.pop(); return true }
 		"[/" close:identifier "]" nl
 		{
 			debug('TRIGGER :: CONTAINER WITH ARGS', tagName)
@@ -536,7 +714,9 @@ container_signatures "Container Signatures"
 	// SIGNATURE › CONTAINER › WITHOUT COLON, WITH ARGS
 	/	"[" tagName:identifier &{ return isContainer(tagName.value) } _ params:arguments? "]" nl
 			//content:(expression* / _)
+			&{ openContainers.push(tagName.value); return true }
 			content:expression*
+			&{ openContainers.pop(); return true }
 		"[/" close:identifier "]" nl
 		{
 			debug('TRIGGER :: CONTAINER WITHOUT COLON, WITH ARGS', tagName)
@@ -557,7 +737,8 @@ containerTag "Container Tag"
 			let {tagName, close, params, content} = sig
 			
 			if(tagName.value == 'ignore'){
-				return {render: content}
+				const req = { name: 'ignore', content, contentRaw: content, params: [], cargo: processCargo([]), payload, engine }
+				return { render: engine.dispatchPlugin(tags.ignore, req) }
 			}
 			
 			if (tagName.value !== close.value) {
@@ -568,6 +749,7 @@ containerTag "Container Tag"
 			
 			let req = {
 				name: tagName.value,
+				paramsRaw: sig.paramsRaw,
 				params: params.map( param => {
 					if(param.value == 'true'){ return true}
 					if(param.value == 'false'){ return false}
@@ -585,7 +767,7 @@ containerTag "Container Tag"
 			}
 			
 			// RUN PLUGIN.
-			let render = tags[tagName.value].processor(req)
+			let render = engine.dispatchPlugin(tags[tagName.value], req)
 			
 			return {
 				render: render,
@@ -701,7 +883,7 @@ index
 	=	"[" i:[0-9]+ "]" { return { type: 'index', value: parseInt(i.join(''), 10) }; }
 
 number "Number"
-	=	number:[0-9]+ { return { type: "number", value: parseInt(number.join(''), 10) }}
+	=	value:$("-"? [0-9]+) { return { type: "number", value: Number(value) } }
 
 boolean "Boolean"
 	=	boolean:('true' / 'false') { return {type: 'boolean', value: boolean === 'true' }}
@@ -711,7 +893,8 @@ escapedChar
 	=	"\\" char:[\[\]] { return '\\' + char }
 
 charSequence
-    =	chars:(escapedChar / [^\[\]])+ { return chars.join('') }
+	=	chars:(escapedChar / !(&"<" (scriptElement / styleElement)) @[^\[\]])+
+		{ return chars.join('') }
 
 
 text "Text"
@@ -875,15 +1058,14 @@ otherValue
 // IF › ElseIfBranch
 ElseIfBranch
   = "[else:" _ cond:ifArguments _ "]" nl
-	body:
-	  ( !("[else:" / "[else]" / "[/if]") expr:expression { return expr; } )*
+	body:$(rawIfPart*)
 	{
 	  return { params: cond, condition: cond, content: body };
 	}
 
 // IF › ElseBranch
 ElseBranch
-	=	"[else]" _ body:( !("[else:" / "[else:" / "[/if]") expr:expression { return expr; } )*
+	=	"[else]" _ body:$(rawIfPart*)
 		{		
 			return { content: body };
 		}

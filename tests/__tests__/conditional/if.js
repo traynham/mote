@@ -263,7 +263,18 @@ describe('If plugin – edge cases', () => {
 	
 	test('number -1 is truthy', () => {
 		const tpl = `[if: -1]Negative[/if]`
-		expect(textSynth.merge(tpl, payload)).toBe('')
+		expect(textSynth.merge(tpl, payload)).toBe('Negative')
+	})
+
+	test('compares against a negative numeric literal', () => {
+		const tpl = '[if: temperature < -1]Cold[else]Warm[/if]'
+		expect(textSynth.merge(tpl, { temperature: -3 })).toBe('Cold')
+		expect(textSynth.merge(tpl, { temperature: 0 })).toBe('Warm')
+	})
+
+	test('preserves parenthesized content immediately after a container opening', () => {
+		expect(textSynth.merge('[if: enabled](enabled)[/if]', { enabled: true })).toBe('(enabled)')
+		expect(textSynth.merge('[if: false](no)[else: true](yes)[/if]')).toBe('(yes)')
 	})
 	
 	test('number 0 is falsy', () => {

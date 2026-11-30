@@ -7,45 +7,45 @@ export default {
 	name: 'layout',
 	author: 'Jesse Traynham',
 	category: 'Layout',
-	description: 'Loads a base template and inserts child template content into blocks.',
 	kind: 'container',
-	syntax: '[layout "templatePath"]\n\t[block_set "blockName"]Block content[/block_set]\n[/layout]',
+	ownsContent: true,
 	version: '1.0.0',
-	
-	// CONTENT AND PARAMS DETAILS
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'The template to inject into the layout.'
-		}
-	],
-	params: [
-		{
-			name: 'layout',
-			type: 'string',
-			required: true,
-			description: 'Path to the base layout.'
-		}
-	],
-	
-	// EXAMPLES FOR USAGE
-	examples: [
-		{
-			input:
-				'[layout "main.synth"]\n' + 
-				'	[block_set "title"]My Site[/block_set]\n' +
-				'	[block_append "title"] › Home[/block_append]\n' +
-				'	[block_prepend "title"]Welcome to [/block_prepend]\n' +
-				'	[block_set "body"]Page content[/block_set]\n' +
-				'[/layout]\n',
-			output: 'Depends on the content of the "main.synth" template.',
-			note: 'Loads the "main.synth" layout and sets the "title" and "body" blocks.'
-		}
-	],
-	
-	processor(req) {
+
+	docs: {
+		description: 'Loads a base template and inserts child template content into blocks.',
+		syntax: '[layout: "templatePath"]\n\t[block_set: "blockName"]Block content[/block_set]\n[/layout]',
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'The template to inject into the layout.'
+			}
+		],
+		params: [
+			{
+				name: 'layout',
+				type: 'string',
+				required: true,
+				description: 'Path to the base layout.'
+			}
+		],
+		examples: [
+			{
+				template:
+					'[layout: "main.synth"]\n' +
+					'	[block_set: "title"]My Site[/block_set]\n' +
+					'	[block_append: "title"] › Home[/block_append]\n' +
+					'	[block_prepend: "title"]Welcome to [/block_prepend]\n' +
+					'	[block_set: "body"]Page content[/block_set]\n' +
+					'[/layout]\n',
+				output: 'Depends on the content of the "main.synth" template.',
+				note: 'Loads the "main.synth" layout and sets the "title" and "body" blocks.'
+			}
+		]
+	},
+
+	onProcess(req) {
 		
 		// DESTRUCTURE THE REQUEST OBJECT
 		//let { content, params, payload, engine } = req
@@ -53,7 +53,18 @@ export default {
 		
 		// LOAD THE LAYOUT CONTENT
 //		let layoutContent = this.loadLayout(payload, params)
-		let layoutContent = this.loadLayout(payload, params, req)
+		const prepared = payload._pageLayout
+		// The automatic layout is prepared by merge() before parsing the view.
+		const name = params[0]?.value
+		const automatic = prepared && name === prepared.name
+		let layoutContent = automatic ? prepared.content : this.loadLayout(payload, params, req)
+		if (!automatic && typeof engine.readPageTemplate === 'function') {
+			const layout = engine.readPageTemplate(layoutContent, { defaultsOnly: true })
+			layoutContent = layout.content
+			if (Object.keys(layout.page).length) {
+				payload = { ...payload, page: { ...layout.page, ...payload.page } }
+			}
+		}
 		
 		// CREATE A STACK TO HANDLE NESTED LAYOUT RENDERING
 		// INITIALIZE IT IF IT DOESN'T EXIST YET
@@ -85,8 +96,7 @@ export default {
 	
 	loadLayout(payload, params, req) {
 	//loadLayout(payload, params) {
-		
-		
+
 		// IF THE PAYLOAD CONTAINS THE LAYOUT, JUST RETURN IT
 		if(payload.layout){ return payload.layout }
 		

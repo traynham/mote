@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@jest/globals'
 import TextSynth from '../index.js'
+import include from '../../../src/plugins/util/include.js'
 
 
 const textSynth = await TextSynth()
@@ -14,6 +15,42 @@ const payload = {
 console.log = () => {}
 
 describe('include plugin', () => {
+
+	test('merges a browser include as plain text when Markdown is disabled', () => {
+		const engine = {
+			env: { platform: 'browser' },
+			fetchSync: () => 'Hello [name]',
+			process: textSynth.process.bind(textSynth)
+		}
+		expect(include.onBrowser({
+			content: '/partial.synth',
+			cargo: { flags: [] },
+			payload: { name: 'Jesse' },
+			engine
+		})).toBe('Hello Jesse')
+	})
+
+	test('reports a missing browser include path', () => {
+		expect(include.onBrowser({ engine: { env: { platform: 'browser' } } })).toBe(
+			'ERROR: No file specified for include tag'
+		)
+	})
+
+	test('resolves wiki links in browser Markdown includes with the render payload', () => {
+		const resolveWikiLink = title => title === 'Guide' ? '/docs/guide' : undefined
+		const engine = {
+			env: { platform: 'browser' },
+			fetchSync: () => '[[Guide]]',
+			process: textSynth.process.bind(textSynth),
+			runPlugin: textSynth.runPlugin.bind(textSynth)
+		}
+		expect(include.onBrowser({
+			content: '/partial.md',
+			cargo: { flags: ['markdown'] },
+			payload: { _synth: { resolveWikiLink } },
+			engine
+		})).toBe('<p><a class="wikilink" href="/docs/guide">Guide</a></p>\n')
+	})
 	
 	test('Include header.synth.', async () => {
 		const input = "[include: 'header.synth']"

@@ -3,34 +3,32 @@ export default {
 	// Basic Information
 	name: 'encode_delimiters',
 	author: 'Jesse Traynham',
-	description: 'Encodes TextSynth tag delimiters in the provided content.',
 	version: '1.0.0',
 	category: 'Encoding',
 	kind: 'single',
-	syntax: '[encode_delimiters: property.path]',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'Content within which the delimiters need to be encoded.'
-		}
-	],
-
-	// Examples for usage
-	examples: [
-		{
-			payload: "{ text: '[uppercase 'boom']' }",
-			input: '[encode_delimiters text]',
-			output: '&amp;lbrack;uppercase \'boom\'&amp;rbrack;',
-			note: 'The delimiters within the text have been replaced by their escape sequences.'
-		},
-	],
+	docs: {
+		description: 'Encodes TextSynth tag delimiters in the provided content.',
+		syntax: '[encode_delimiters: property.path]',
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'Content within which the delimiters need to be encoded.'
+			}
+		],
+		examples: [
+			{
+				payload: {"text":"[uppercase: \"boom\"]"},
+				template: "[encode_delimiters: text]",
+				output: "&#91;uppercase: \"boom\"&#93;"
+			}
+		]
+	},
 
 	// Processor logic
-	processor(req) {
+	onProcess(req) {
 		
 		if(!req.content) { return req.content }
 		if(typeof req.content !== 'string') { return req.content }

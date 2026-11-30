@@ -1,11 +1,27 @@
-import { describe, expect, test } from '@jest/globals'
+import { once } from 'node:events'
+import { resolve } from 'node:path'
+import { Worker } from 'node:worker_threads'
+import { afterAll, beforeAll, describe, expect, test } from '@jest/globals'
 import TextSynth from '../index.js'
 
 const textSynth = await TextSynth()
 
 textSynth.flush_comments = false
 
-const port = 3100
+let server
+let port
+
+beforeAll(async () => {
+	server = new Worker(new URL('../../support/import-json-server.js', import.meta.url))
+	const [serverPort] = await once(server, 'message')
+	port = serverPort
+})
+
+afterAll(async () => {
+	await server?.terminate()
+})
+
+const missingFile = resolve('tests/support/views/not_exists.json')
 
 const payload = {
   _synth: {
@@ -40,7 +56,7 @@ describe('importJSON plugin using simple syntax', () => {
 	test('importJSON with a non-existing file.', async () => {
 		const input = "[importJSON: 'not_exists.json']"
 		const result = await textSynth.merge(input, payload)
-		expect(result.trim()).toBe('ERROR: JSON file does not exist: /Users/Shared/srv/node/modules/textsynth/app/tests/support/views/not_exists.json')
+		expect(result.trim()).toBe(`ERROR: JSON file does not exist: ${missingFile}`)
 	})
 
 	test('importJSON with no content should throw error.', async () => {
@@ -122,7 +138,7 @@ describe('importJSON plugin with using syntax', () => {
 	test('importJSON with a non-existing file and custom name.', async () => {
 		const input = "[importJSON: customName using 'not_exists.json']"
 		const result = await textSynth.merge(input, payload)
-		expect(result.trim()).toBe('ERROR: JSON file does not exist: /Users/Shared/srv/node/modules/textsynth/app/tests/support/views/not_exists.json')
+		expect(result.trim()).toBe(`ERROR: JSON file does not exist: ${missingFile}`)
 	})
 
 	test('importJSON with no file specified and custom name should throw error.', async () => {

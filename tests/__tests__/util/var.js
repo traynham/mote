@@ -21,4 +21,22 @@ describe('var plugin', () => {
 		expect(result.trim()).toBe('ERROR: "var" tag requires a valid asignment parameter.')
 	})
 
+	test('assigns typed literals and payload references without reinterpreting a quoted string', async () => {
+		const mote = await TextSynth()
+		const inspect = []
+		mote.use({
+			name: 'inspectVars',
+			kind: 'single',
+			onProcess: ({ payload }) => {
+				inspect.push(...['word', 'number', 'enabled', 'empty', 'missing', 'items', 'object', 'copy'].map(key => payload[key]))
+				return ''
+			}
+		})
+		const input = '[var: word = "existing", number = -1.25e2, enabled = false, empty = null, missing = undefined,' +
+			'items = [1, {"nested": [true]}], object = {"title": "Example"}, copy = data.object][inspectVars]'
+		const data = { object: { title: 'From payload' } }
+		expect(mote.merge(input, { existing: 'Different value', data })).toBe('')
+		expect(inspect).toEqual(['existing', -125, false, null, undefined, [1, { nested: [true] }], { title: 'Example' }, data.object])
+	})
+
 })

@@ -4,39 +4,38 @@ export default {
 	name: 'block_set',
 	author: 'Jesse Traynham',
 	category: 'Layout',
-	description: 'Sets (replaces) the content of a block.',
 	kind: 'container',
-	syntax: "[block_set 'blockName']...content...[/block_set]",
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'The content to set for the block.'
-		}
-	],
-	params: [
-		{
-			name: 'blockName',
-			type: 'string',
-			required: true,
-			description: 'The name of the block.'
-		}
-	],
+	docs: {
+		description: 'Sets (replaces) the content of a block.',
+		syntax: "[block_set: 'blockName']...content...[/block_set]",
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'The content to set for the block.'
+			}
+		],
+		params: [
+			{
+				name: 'blockName',
+				type: 'string',
+				required: true,
+				description: 'The name of the block.'
+			}
+		],
+		examples: [
+			{
+				template: "[block_set: 'header']Welcome to our site![/block_set]",
+				output: "",
+				note: 'This example sets the content of a block named "header".'
+			}
+		]
+	},
 
-	// Examples for usage
-	examples: [
-		{
-			input: "[block_set 'header']Welcome to our site![/block_set]",
-			output: 'The output depends on the initial content of the block in the layout.',
-			note: 'This example sets the content of a block named "header".'
-		}
-	],
-	
-	processor({ content, params, payload, engine}) {
+	onProcess({ content, params, payload, engine}) {
 		
 		if(!payload._layoutStack){
 			return ''

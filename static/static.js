@@ -9,6 +9,10 @@ const __dirname = path.dirname(__filename)
 
 const app = express();
 
+app.get('/js/mote.js', (req, res) => {
+	res.sendFile(path.resolve(__dirname, '../src/dist/mote.js'))
+})
+
 // Serve static files from the 'static' directory
 app.use(express.static(path.join(__dirname, 'public')))
 

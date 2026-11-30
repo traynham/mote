@@ -9,7 +9,7 @@ describe('breadcrumbs plugin', () => {
 			cargo: { attributes: {} },
 			contents: []
 		};
-		const output = mote.plugins['breadcrumbs'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['breadcrumbs'], req);
 		expect(output).to.include('<ol class="breadcrumb">');
 		expect(output).to.include('<a href="/home">home</a>');
 		expect(output).to.include('<li class="breadcrumb-item">about</li>');
@@ -24,7 +24,7 @@ describe('breadcrumbs plugin', () => {
 			cargo: { attributes: { title: 'Contact Us' } },
 			contents: []
 		};
-		const output = mote.plugins['breadcrumbs'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['breadcrumbs'], req);
 		expect(output).to.include('<a href="/team">team</a>');
 		expect(output).to.include('Contact Us</li>');
 	});
@@ -36,7 +36,7 @@ describe('breadcrumbs plugin', () => {
 			cargo: { attributes: {} },
 			contents: []
 		};
-		const output = mote.plugins['breadcrumbs'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['breadcrumbs'], req);
 		expect(output).to.be.undefined;
 	});
 
@@ -47,7 +47,7 @@ describe('breadcrumbs plugin', () => {
 			cargo: { attributes: {} },
 			contents: []
 		};
-		const output = mote.plugins['breadcrumbs'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['breadcrumbs'], req);
 		expect(output).to.be.undefined;
 	});
 
@@ -58,8 +58,8 @@ describe('breadcrumbs plugin', () => {
 			cargo: { attributes: {} },
 			contents: []
 		};
-		const output = mote.plugins['breadcrumbs'].processor(req);
-		expect(output).to.include('breadcrumbs borked because _request is not present');
+		const output = mote.dispatchPlugin(mote.plugins['breadcrumbs'], req);
+		expect(output).to.include('Breadcrumbs require a request path in _request.');
 	});
 
 	it('correctly renders deep breadcrumb paths', () => {
@@ -71,7 +71,7 @@ describe('breadcrumbs plugin', () => {
 			contents: []
 		}
 		
-		const output = mote.plugins['breadcrumbs'].processor(req)
+		const output = mote.dispatchPlugin(mote.plugins['breadcrumbs'], req)
 		
 		expect(output).to.include('<li class="breadcrumb-item">delta</li>')
 		expect(output).to.include('<a href="/alpha/beta/gamma">gamma</a>')

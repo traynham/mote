@@ -3,6 +3,9 @@
   "version": "1.0.0-beta.4",
   "description": "Mote is an extensible text templating engine with built-in plugins, YAML frontmatter, Markdown, layouts, and Express integration.",
   "main": "index.js",
+  "bin": {
+    "mote": "./bin/mote.js"
+  },
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
@@ -10,14 +13,17 @@
     "static": "node static/static.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest --config .jest.js",
     "testv": "node --experimental-vm-modules node_modules/jest/bin/jest --verbose --config .jest.js",
-    "express_example": "nodemon examples/express/index.js",
+    "express_example": "node examples/starters/express/index.js",
     "merge_docs": "./node_modules/.bin/jsdoc2md src/merger.js > docs/merger.md",
     "build:grammar": "peggy --format es --output src/dist/grammar.js src/grammar.peggy",
     "smoke:package": "node scripts/smoke-package.mjs"
   },
   "files": [
+    "bin/mote.js",
     "index.js",
     "src/merger.js",
+    "src/plugin-handler.js",
+    "src/plugin-render.js",
     "src/grammar.peggy",
     "src/plugins/**",
     "src/workers/**",

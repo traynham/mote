@@ -12,11 +12,14 @@ export default {
 		'https://cdn.jsdelivr.net/npm/prismjs@latest/prism.min.js'
 	],
 	category: 'Formatting',
-	description: 'Renders markdown content into HTML with additional support for attributes and Prism syntax highlighting.',
 	kind: 'container',
 	version: '1.0.0',
-	
+
+	// Private plugin state and helpers (encapsulated)
+	_md: null,
+
 	docs: {
+		description: 'Renders markdown content into HTML with additional support for attributes and Prism syntax highlighting.',
 		flags: {'keepTabs': 'By default, tabs will be removed. Use this flag to leave tabs in.'},
 		content: [
 			{
@@ -30,16 +33,43 @@ export default {
 			{
 				payload: "{ }",
 				template: '[markdown]# Header <br> **Bold Text** [/markdown]',
-				output: '<h1>Header</h1> <p><strong>Bold Text</strong></p>',
+				output: "<h1>Header <br> <strong>Bold Text</strong></h1>\n",
 				note: 'Markdown content is converted to HTML.'
 			},
 		],
-		syntax: '[markdown] Your **markdown** text here [/markdown]',
+		syntax: '[markdown] Your **markdown** text here [/markdown]'
 	},
-	
 
-	// Private plugin state and helpers (encapsulated)
-	_md: null,
+	installWikiLinks(md) {
+		md.inline.ruler.before('link', 'mote_wikilink', (state, silent) => {
+			const resolve = state.env?.resolveWikiLink
+			if (typeof resolve !== 'function' || state.linkLevel > 0 ||
+				!state.src.startsWith('[[', state.pos)) return false
+
+			const match = /^\[\[([^|\[\]\r\n]+)(?:\|([^\[\]\r\n]+))?\]\]/.exec(
+				state.src.slice(state.pos, state.posMax)
+			)
+			if (!match) return false
+
+			const target = match[1].trim()
+			if (!target) return false
+
+			if (!silent) {
+				const url = resolve(target)
+				const exists = typeof url === 'string' && /^\/(?!\/)/.test(url) &&
+					!/[\\\s\x00-\x1f\x7f]/.test(url)
+				const tag = exists ? 'a' : 'span'
+				const open = state.push('wikilink_open', tag, 1)
+				open.attrSet('class', exists ? 'wikilink' : 'wikilink wikilink--missing')
+				if (exists) open.attrSet('href', url)
+				state.push('text', '', 0).content = match[2]?.trim() || target
+				state.push('wikilink_close', tag, -1)
+			}
+
+			state.pos += match[0].length
+			return true
+		})
+	},
 	
 	async onStartup() {
 		
@@ -63,6 +93,8 @@ export default {
 			
 		}
 
+		this._md.use(this.installWikiLinks)
+
 	},
 	
 	onRender() {
@@ -73,7 +105,7 @@ export default {
 		
 	},
 
-	processor(req) {
+	onProcess(req) {
 		
 		if(!req.cargo?.flags?.includes('keepTabs')){
 			req.content = req.content.replace(/\t/g, '')
@@ -81,7 +113,9 @@ export default {
 		
 		let output = req.engine.process(req.content, req.payload)
 		
-		output = this._md.render(output)
+		output = this._md.render(output, {
+			resolveWikiLink: req.payload?._synth?.resolveWikiLink
+		})
 		
 		return output;
 		

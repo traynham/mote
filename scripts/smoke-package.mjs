@@ -36,7 +36,9 @@ if (process.argv.includes('--consumer')) {
 	console.log(`Consumer smoke passed: ${metadata.name}@${metadata.version} on ${process.version}`)
 } else {
 	const workspace = mkdtempSync(join(tmpdir(), 'mote-release-'))
-	const packed = JSON.parse(command(['pack', '--json', '--pack-destination', workspace], root))[0]
+	const result = JSON.parse(command(['pack', '--json', '--pack-destination', workspace], root))
+	const packed = Array.isArray(result) ? result[0] : result[metadata.name]
+	assert.ok(packed?.filename && Array.isArray(packed.files), 'npm pack did not report a tarball')
 	for (const file of ['CHANGELOG.md', 'docs/frontmatter-migration.md', 'src/dist/mote.js']) {
 		assert.ok(packed.files.some(entry => entry.path === file), `Missing package file: ${file}`)
 	}
@@ -47,8 +49,8 @@ if (process.argv.includes('--consumer')) {
 	writeFileSync(join(consumer, 'views', 'page.md'), '---\nlayout: main.lay\nblock: content\nmd: false\ntitle: Book\n---\n[page.title]')
 	writeFileSync(join(consumer, 'views', 'main.lay'), '<main>[block: "content"]Default[/block]</main>')
 	command(['install', '--omit=dev', '--no-audit', '--no-fund', join(workspace, packed.filename)], consumer)
-	const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--consumer'], { cwd: consumer, stdio: 'inherit' })
-	assert.equal(result.status, 0, 'Installed package smoke failed')
+	const smoke = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--consumer'], { cwd: consumer, stdio: 'inherit' })
+	assert.equal(smoke.status, 0, 'Installed package smoke failed')
 	const audit = JSON.parse(command(['audit', '--omit=dev', '--json'], consumer))
 	assert.equal(audit.metadata.vulnerabilities.total, 0)
 	console.log(`Production audit clean. Release tarball: ${join(workspace, packed.filename)}`)

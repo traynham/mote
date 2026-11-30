@@ -1,4 +1,6 @@
-import { describe, expect, test } from '@jest/globals'
+import { describe, expect, jest, test } from '@jest/globals'
+import { readFileSync } from 'node:fs'
+import peggy from 'peggy'
 import TextSynth from '../index.js'
 
 // Turning off console.
@@ -9,6 +11,42 @@ await TextSynth({
 })
 
 describe('TextMerger default', () => {
+
+	test('initializes plugins with startup hooks', async () => {
+		const textSynth = await TextSynth()
+		const onStartup = jest.fn()
+		await textSynth.initializePlugins({ first: {}, second: { onStartup } })
+		expect(onStartup).toHaveBeenCalledTimes(1)
+	})
+
+	test('reports trace events when using a trace-enabled grammar', async () => {
+		const textSynth = await TextSynth()
+		const grammar = readFileSync(new URL('../../../src/grammar.peggy', import.meta.url), 'utf8')
+		textSynth.parser = peggy.generate(grammar, { trace: true })
+		const log = jest.spyOn(console, 'log').mockImplementation(() => {})
+		try {
+			expect(textSynth.merge('Hello [name]', { name: 'Mote' })).toBe('Hello Mote')
+			expect(log).toHaveBeenCalledWith('Trace items:', expect.objectContaining({
+				type: 'rule.match',
+				rule: 'start'
+			}))
+		} finally {
+			log.mockRestore()
+		}
+	})
+
+	test('detects the browser platform when a window is present', async () => {
+		const textSynth = await TextSynth()
+		const originalWindow = globalThis.window
+		try {
+			globalThis.window = {}
+			textSynth.detectEnvironment()
+			expect(textSynth.env.platform).toBe('browser')
+		} finally {
+			if (originalWindow === undefined) delete globalThis.window
+			else globalThis.window = originalWindow
+		}
+	})
 
 	test('check default delimiters', async () => {
 		const textSynth_default = await TextSynth()

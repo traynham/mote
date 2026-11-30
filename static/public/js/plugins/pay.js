@@ -4,28 +4,21 @@ export default {
 	name: 'pay',
 	author: 'Jesse Traynham',
 	category: 'Info',
-	description: 'Dispaly payload.',
 	kind: 'single',
-	syntax: '[pay]',
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [], // No content needed as this works based on the request path
+	docs: {
+		description: 'Render payload values as JSON for debugging.',
+		syntax: '[pay], [pay: value], [pay: -keys]',
+		flags: { keys: 'List payload keys without printing their values.' },
+		examples: [{
+			payload: { name: 'Mote' },
+			template: '[pay: name]',
+			note: 'Displays the selected value as highlighted JSON.'
+		}]
+	},
 
-
-	// Examples for usage
-	examples: [
-		{
-			payload: { _request: { path: '/home/about' } },
-			input: '[breadcrumbs]',
-			output: '<div style="--bs-breadcrumb-divider: \'›\';" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/home">home</a></li><li class="breadcrumb-item">about</li></ol></div>',
-			note: 'This example shows how breadcrumb navigation is generated for the path "/home/about".'
-		}
-	],
-
-
-	
-	processor(req) {
+	onProcess(req) {
 		
 		let md = (content) => req.engine.runPlugin('md', {content})
 		let md_code = (content) => req.engine.runPlugin('md', {content: '\n```json\n' + content + '\n```\n'})

@@ -1,6 +1,8 @@
 import { describe, expect, test } from '@jest/globals'
 import Matter from '@11ty/gray-matter'
-import TextSynth from '../index.js'
+import express from 'express'
+import { fileURLToPath } from 'node:url'
+import TextSynth, { expressMote } from '../index.js'
 
 const mote = await TextSynth({ views: './tests/support/views' })
 const document = (data, body = 'Body') => `---\n${data}\n---\n${body}`
@@ -76,5 +78,50 @@ describe('frontmatter compatibility', () => {
 
 	test('selects a layout file and content block from frontmatter', () => {
 		expect(mote.merge(document('layout: frontmatter-layout.lay\nblock: body\ntitle: Book', '[page.title]'))).toBe('<main>Book</main>\n')
+	})
+
+	test('merges route and view metadata over layout defaults and scopes includes locally', () => {
+		const page = { title: 'Route title', label: '', section: undefined }
+		const html = mote.mergeFile('shared-page.md', { page })
+		expect(html).toContain('Layout Route title | Layout theme')
+		expect(html).toContain('View Route title |  | YAML section | Layout theme')
+		expect(html).toContain('Partial Partial title | Layout theme')
+		expect(html).toContain('After include Route title')
+		expect(page).toEqual({ title: 'Route title', label: '', section: undefined })
+		expect(mote.mergeFile('shared-page.md')).toContain('View View title | View label | YAML section | Layout theme')
+	})
+
+	test('lets a route select a different layout before merging the view', () => {
+		const html = mote.mergeFile('shared-page.md', { page: { layout: 'frontmatter-layout.lay' } })
+		expect(html).toContain('<main>View View title')
+		expect(html).not.toContain('Layout theme')
+	})
+
+	test('uses layout defaults inside explicit layout tags', () => {
+		const source = "[layout: 'shared-page.lay'][block_set: 'body'][page.title] | [page.theme][/block_set][/layout]"
+		const html = mote.merge(source, { page: { title: 'Explicit title' } })
+		expect(html).toContain('Layout Explicit title | Layout theme')
+		expect(html).toContain('\nExplicit title | Layout theme')
+	})
+
+	test('shares page values passed through the Express view engine', async () => {
+		const app = express()
+		await expressMote(app)
+		app.set('views', fileURLToPath(new URL('../../support/views', import.meta.url)))
+		const html = await new Promise((resolve, reject) => {
+			app.render('shared-page', { page: { title: 'Express title' } }, (error, output) => {
+				if (error) reject(error)
+				else resolve(output)
+			})
+		})
+		expect(html).toContain('Layout Express title | Layout theme')
+		expect(html).toContain('After include Express title')
+	})
+
+	test('keeps declaration-like text in code and resolves structural metadata before rendering', () => {
+		const source = '<script>const sample = \'[page.title = "example"]\';</script>[page.title]'
+		expect(mote.merge(source, { page: { title: 'Actual' } })).toBe(source.replace('[page.title]', 'Actual'))
+		expect(() => mote.merge("[page.layout = 'too-late.lay']\nBody")).toThrow('Set page.layout in frontmatter or the render payload')
+		expect(mote.merge("[page.title = 'Declaration only']")).toBe('')
 	})
 })

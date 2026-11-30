@@ -22,7 +22,7 @@ function getPluginFiles(dir) {
 }
 
 async function loadPlugins(files) {
-	const pluginsObject = {}
+	const registrations = []
 	for (const file of files) {
 		const mod = await import(file + '?ts=' + Date.now())
 		const plugin = mod.default || mod.plugin || mod;
@@ -30,16 +30,16 @@ async function loadPlugins(files) {
 			console.warn(`Plugin missing 'name' at ${file}. Skipping.`)
 			continue
 		}
-		plugin.variant = 'original'
-		pluginsObject[plugin.name] = plugin
+		const key = JSON.stringify(plugin.name)
+		registrations.push(`plugins[${key}] = ${serializePlugin({ ...plugin, variant: 'original' })}`)
 		if (Array.isArray(plugin.aliases)) {
 			for (const alias of plugin.aliases) {
-				const aliasPlugin = { ...plugin, name: alias, alias, variant: 'alias' }
-				pluginsObject[alias] = aliasPlugin
+				const aliasKey = JSON.stringify(alias)
+				registrations.push(`plugins[${aliasKey}] = { ...plugins[${key}], name: ${aliasKey}, alias: ${aliasKey}, variant: 'alias' }`)
 			}
 		}
 	}
-	return pluginsObject
+	return registrations
 }
 
 function serializeValue(value, key = null) {
@@ -59,7 +59,7 @@ function serializeValue(value, key = null) {
 		return serializePlugin(value)
 	}
 	if (typeof value === 'string') {
-		return `\`${value.replace(/`/g, '\\`')}\``
+		return JSON.stringify(value)
 	}
 	return String(value)
 }
@@ -79,15 +79,12 @@ function serializePlugin(plugin) {
 async function main() {
 	fs.mkdirSync(distDir, { recursive: true })
 	const pluginFiles = getPluginFiles(pluginsDir)
-	const pluginsObject = await loadPlugins(pluginFiles)
+	const registrations = await loadPlugins(pluginFiles)
 
 	const pluginsCode =
 		'// AUTO-GENERATED. DO NOT EDIT.\n' +
-		'export const plugins = {\n' +
-		Object.entries(pluginsObject)
-			.map(([name, plugin]) => `\t${name}: ${serializePlugin(plugin)}`)
-			.join(',\n') +
-		'\n};\n'
+		'export const plugins = {}\n\n' +
+		registrations.join('\n\n') + '\n'
 
 	fs.writeFileSync(outFile, pluginsCode, 'utf8')
 	console.log(`✅ Plugins bundled to ${outFile}`)

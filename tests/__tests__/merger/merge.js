@@ -68,9 +68,31 @@ describe("merge", () => {
 		expect(textSynth.merge(template, payload)).toBe('Before    this is MY text    after')
 	})
 
+	test("preserves inline Markdown links and images before rendering", () => {
+		const template = '[text](/docs_(v2)) ![if](/cover.png) [number]'
+		expect(textSynth.merge(template, payload)).toBe('[text](/docs_(v2)) ![if](/cover.png) 123')
+	})
+
+	test("renders Markdown labels literally and merges their destinations", () => {
+		const template = '[markdown][text]([url]) ![Cover [2026]](/cover.png)[/markdown]'
+		const result = textSynth.merge(template, { ...payload, url: '/docs' }).trim()
+		expect(result).toBe('<p><a href="/docs">text</a> <img src="/cover.png" alt="Cover [2026]"></p>')
+	})
+
 	test("preserves css attribute selectors", () => {
 		const template = 'a[href^="https://"] { color: rebeccapurple; }'
 		expect(textSynth.merge(template, payload)).toBe(template)
+	})
+
+	test("preserves attribute comparisons using registered tag names", () => {
+		const selector = 'a[title^="Intro" i]'
+		expect(textSynth.merge(`${selector} [number]`, payload)).toBe(`${selector} 123`)
+	})
+
+	test("preserves bracket syntax in code blocks after ordinary markup", () => {
+		const code = '<head><STYLE data-note="a > b">a[title] { content: "[text]"; }</STYLE >' +
+			'<script>const values = [text, number]; const label = values[0];</script></head>'
+		expect(textSynth.merge(`${code}[number]`, payload)).toBe(`${code}123`)
 	})
 
 	test("preserves multiple css bracket selectors", () => {

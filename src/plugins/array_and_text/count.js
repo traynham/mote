@@ -9,11 +9,11 @@ export default {
 	
 	author: 'Jesse Traynham',
 	category: 'Array/Text',
-	description: 'Counts the number of elements in an array, characters in a string, or occurrences of a specified value in the input.',
 	kind: 'single',
 	version: '1.0.0',
 
-	docs: {		
+	docs: {
+		description: 'Counts the number of elements in an array, characters in a string, or occurrences of a specified value in the input.',
 		content: [
 			{
 				name: 'content',
@@ -24,20 +24,18 @@ export default {
 		],
 		examples: [
 			{
-				input: "[count 'This is 10']",
-				output: '10',
-				note: 'Counts the characters in a string.'
+				template: "[count: 'This is 10']",
+				output: "10"
 			},
 			{
-				input: "[count found_array]",
-				output: '15',
-				note: 'Counts the elements in an array, assuming there are 15 array items.'
+				payload: {"foundArray":[1,2,3]},
+				template: "[count: foundArray]",
+				output: "3"
 			},
 			{
-				input: "[count('t') 'This is a test']",
-				output: '2',
-				note: 'Counts the occurrences of the letter "t" in the string.'
-			},
+				template: "[count('t'): 'This is a test']",
+				output: "2"
+			}
 		],
 		params: [
 			{
@@ -47,11 +45,11 @@ export default {
 				description: 'The specific value to count in the input. If not provided, all elements or characters are counted.'
 			}
 		],
-		syntax: '[count property], [count(query) property]',
-		type: ['string', 'array'],
+		syntax: '[count: property], [count(query): property]',
+		type: ['string', 'array']
 	},
-	
-	processor(req) {
+
+	onProcess(req) {
 		
 		let q = req.params[0]
 		let content = req.content

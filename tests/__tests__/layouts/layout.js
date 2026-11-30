@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@jest/globals'
 import TextSynth from '../index.js'
+import layout from '../../../src/plugins/layouts/layout.js'
 
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -77,11 +78,32 @@ describe('layout plugin', () => {
 		const output = textSynth.merge(input, payload)
 		expect(output).toBe('Body Block')
 	})
+
+	test.each(['block_set', 'block_append', 'block_prepend'])('ignores %s when there is no layout', tag => {
+		const input = `[${tag}: 'body']Inner[/${tag}]Outer`
+		expect(textSynth.merge(input)).toBe('Outer')
+	})
+
+	test('loads a browser layout from its template path', () => {
+		const engine = {
+			env: { platform: 'browser' },
+			fetchSync: path => path === '/main.synth' ? '<main>Layout</main>' : undefined
+		}
+		expect(layout.loadLayout({}, [{ value: '/main.synth' }], { engine })).toBe('<main>Layout</main>')
+	})
 	
 	test('Block -markdown flag test', () => {
 		const input = `[block: 'body', -markdown]# Body Block[/block]`
 		const output = textSynth.merge(input, payload)
 		expect(output).toBe('<h1>Body Block</h1>\n')
+	})
+
+	test('resolves wiki links in Markdown blocks with the render payload', () => {
+		const input = "[block: 'body', -markdown][[Guide]][/block]"
+		const resolveWikiLink = title => title === 'Guide' ? '/docs/guide' : undefined
+		expect(textSynth.merge(input, { _synth: { resolveWikiLink } })).toBe(
+			'<p><a class="wikilink" href="/docs/guide">Guide</a></p>\n'
+		)
 	})
 
 })

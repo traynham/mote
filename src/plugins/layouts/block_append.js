@@ -4,39 +4,38 @@ export default {
 	name: 'block_append',
 	author: 'Jesse Traynham',
 	category: 'Layout',
-	description: 'Appends to the content of a block.',
 	kind: 'container',
-	syntax: "[block_append 'blockName']...content...[/block_append]",
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'The content to append to the block.'
-		}
-	],
-	params: [
-		{
-			name: 'blockName',
-			type: 'string',
-			required: true,
-			description: 'The name of the block.'
-		}
-	],
+	docs: {
+		description: 'Appends to the content of a block.',
+		syntax: "[block_append: 'blockName']...content...[/block_append]",
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'The content to append to the block.'
+			}
+		],
+		params: [
+			{
+				name: 'blockName',
+				type: 'string',
+				required: true,
+				description: 'The name of the block.'
+			}
+		],
+		examples: [
+			{
+				template: "[block_append: 'header']Additional Header Content[/block_append]",
+				output: "",
+				note: 'This example appends additional content to a block named "header".'
+			}
+		]
+	},
 
-	// Examples for usage
-	examples: [
-		{
-			input: "[block_append 'header']Additional Header Content[/block_append]",
-			output: 'The output depends on the initial content of the block in the layout.',
-			note: 'This example appends additional content to a block named "header".'
-		}
-	],
-
-	processor({ content, params, payload, engine}) {
+	onProcess({ content, params, payload, engine}) {
 		
 		if(!payload._layoutStack){
 			return ''

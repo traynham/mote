@@ -4,39 +4,38 @@ export default {
 	name: 'block_prepend',
 	author: 'Jesse Traynham',
 	category: 'Layout',
-	description: 'Prepends to the content of a block.',
 	kind: 'container',
-	syntax: "[block_prepend 'blockName']...content...[/block_prepend]",
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'The content to prepend to the block.'
-		}
-	],
-	params: [
-		{
-			name: 'blockName',
-			type: 'string',
-			required: true,
-			description: 'The name of the block.'
-		}
-	],
+	docs: {
+		description: 'Prepends to the content of a block.',
+		syntax: "[block_prepend: 'blockName']...content...[/block_prepend]",
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'The content to prepend to the block.'
+			}
+		],
+		params: [
+			{
+				name: 'blockName',
+				type: 'string',
+				required: true,
+				description: 'The name of the block.'
+			}
+		],
+		examples: [
+			{
+				template: "[block_prepend: 'header']Prepend Header Content[/block_prepend]",
+				output: "",
+				note: 'This example prepends additional content to a block named "header".'
+			}
+		]
+	},
 
-	// Examples for usage
-	examples: [
-		{
-			input: "[block_prepend 'header']Prepend Header Content[/block_prepend]",
-			output: 'The output depends on the initial content of the block in the layout.',
-			note: 'This example prepends additional content to a block named "header".'
-		}
-	],
-	
-	processor({ content, params, payload, engine}) {
+	onProcess({ content, params, payload, engine}) {
 		
 		if(!payload._layoutStack){
 			return ''

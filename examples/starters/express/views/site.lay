@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[page.title] · [site.title]</title>
+[css]
+body { max-width: 42rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
+[/css]
+</head>
+<body>
+<main>[block: 'body'][/block]</main>
+</body>
+</html>

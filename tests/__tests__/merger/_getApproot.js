@@ -1,5 +1,6 @@
 import fs from 'fs'
 import process from 'process'
+import { parse } from 'node:path'
 import { describe, expect, jest, test } from '@jest/globals'
 import TextSynth from '../index.js'
 
@@ -7,6 +8,16 @@ import TextSynth from '../index.js'
 console.log = () => {}
 
 describe('_getAppRoot method', () => {
+
+  test('uses the working directory when no application root is found', async () => {
+	const root = parse(process.cwd()).root
+	const cwd = jest.spyOn(process, 'cwd').mockReturnValue(root)
+	try {
+		expect((await TextSynth()).options.paths.app).toBe(root)
+	} finally {
+		cwd.mockRestore()
+	}
+  })
   
   test('returns correct directory if node_modules is present', async () => {
 	const textSynth = await TextSynth()

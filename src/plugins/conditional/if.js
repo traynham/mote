@@ -4,53 +4,52 @@ export default {
 	name: 'if',
 	author: 'Jesse Traynham',
 	category: 'Conditional',
-	description: 'Displays content conditionally based on provided parameters.',
 	kind: 'container',
-	syntax: '[if: params] content... [/if]',
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: true,
-			description: 'Content to be displayed based on the condition.'
-		}
-	],
-	params: [
-		{
-			name: 'params',
-			type: 'boolean',
-			required: true,
-			description: 'Boolean values for conditional check.'
-		}
-	],
-
-	// Examples for usage
-	examples: [
-		{
-			payload: "{ isAdmin: true }",
-			input: '[if: isAdmin] Welcome admin. [/if]',
-			output: 'Welcome admin.',
-			note: 'The content is shown as the condition evaluates to true.'
-		},
-		{
-			payload: "{ isAdmin: false }",
-			input: '[if isAdmin] Welcome admin. [/if]',
-			output: '',
-			note: 'No content is shown as the condition evaluates to false.'
-		},
-		// {
-		// 	payload: "{ isAdmin: false }",
-		// 	input: '[if isAdmin] Welcome admin. [else] Welcome user. [/if]',
-		// 	output: 'Welcome user.',
-		// 	note: 'The else content is shown as the condition evaluates to false.'
-		// },
-	],
+	docs: {
+		description: 'Displays content conditionally based on provided parameters.',
+		syntax: '[if: params] content... [/if]',
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: true,
+				description: 'Content to be displayed based on the condition.'
+			}
+		],
+		params: [
+			{
+				name: 'params',
+				type: 'boolean',
+				required: true,
+				description: 'Boolean values for conditional check.'
+			}
+		],
+		examples: [
+			{
+				payload: "{ isAdmin: true }",
+				template: '[if: isAdmin] Welcome admin. [/if]',
+				output: 'Welcome admin.',
+				note: 'The content is shown as the condition evaluates to true.'
+			},
+			{
+				payload: "{ isAdmin: false }",
+				template: '[if: isAdmin] Welcome admin. [/if]',
+				output: '',
+				note: 'No content is shown as the condition evaluates to false.'
+			},
+			// {
+			// 	payload: "{ isAdmin: false }",
+			// 	input: '[if: isAdmin] Welcome admin. [else] Welcome user. [/if]',
+			// 	output: 'Welcome user.',
+			// 	note: 'The else content is shown as the condition evaluates to false.'
+			// },
+		]
+	},
 
 	// Processor logic
-	processor(request) {
+	onProcess(request) {
 		
 		let { cargo } = request
 		

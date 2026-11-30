@@ -1,0 +1,4 @@
+[var: items = ["one", "two", "three"], step = 0]
+Items: [each: item using items][item.upper()][if: !loop.last], [/if][/each]
+
+Count: [while: step < 3][loop.count][var: step = loop.count][/while]

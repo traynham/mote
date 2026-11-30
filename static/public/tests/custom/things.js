@@ -6,7 +6,7 @@ describe('echo plugin', () => {
 			engine: mote,
 			content: 'Hello, World!'
 		};
-		const result = mote.plugins['echo'].processor(req);
+		const result = mote.dispatchPlugin(mote.plugins['echo'], req);
 		expect(result).to.equal('Hello, World!');
 	});
 	
@@ -26,7 +26,7 @@ describe('echo plugin', () => {
 			engine: mote,
 			content: ''
 		};
-		const result = mote.plugins['echo'].processor(req);
+		const result = mote.dispatchPlugin(mote.plugins['echo'], req);
 		expect(result).to.equal('');
 	});
 });
@@ -37,7 +37,7 @@ describe('double plugin', () => {
 			engine: mote,
 			content: 'Go'
 		};
-		const result = mote.plugins['double'].processor(req);
+		const result = mote.dispatchPlugin(mote.plugins['double'], req);
 		expect(result).to.equal('Go Go');
 	});
 
@@ -46,7 +46,7 @@ describe('double plugin', () => {
 			engine: mote,
 			content: ''
 		};
-		const result = mote.plugins['double'].processor(req);
+		const result = mote.dispatchPlugin(mote.plugins['double'], req);
 		expect(result).to.equal(' ');
 	});
 });

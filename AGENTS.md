@@ -9,7 +9,7 @@ Core engine code lives in `src/`, with the primary entry at `src/merger.js`. Par
 - `npm run static`: serve `static/public/` on `PORT` (defaults to 8080).
 - `npm test`: run Jest with coverage using `.jest.js`.
 - `npm run testv`: run Jest in verbose mode.
-- `npm run express_example`: run the Express example in `examples/express/`.
+- `npm run express_example`: run the Express starter in `examples/starters/express/`.
 - `npm run build:grammar`: regenerate `src/dist/grammar.js` from `src/grammar.peggy`.
 - `npm run merge_docs`: generate `docs/merger.md` from JSDoc in `src/merger.js`.
 

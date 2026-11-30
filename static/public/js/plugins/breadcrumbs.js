@@ -8,29 +8,23 @@ export default {
 	name: 'breadcrumbs',
 	author: 'Jesse Traynham',
 	category: 'Navigation',
-	description: 'Generates breadcrumb navigation based on the current request path.',
 	kind: 'single',
-	syntax: '[breadcrumbs]',
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [], // No content needed as this works based on the request path
-
-
-	// Examples for usage
-	examples: [
-		{
+	docs: {
+		description: 'Generate breadcrumb links from the current request path.',
+		syntax: "[breadcrumbs], [breadcrumbs: title='Current page']",
+		examples: [{
 			payload: { _request: { path: '/home/about' } },
-			input: '[breadcrumbs]',
-			output: '<div style="--bs-breadcrumb-divider: \'›\';" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/home">home</a></li><li class="breadcrumb-item">about</li></ol></div>',
-			note: 'This example shows how breadcrumb navigation is generated for the path "/home/about".'
-		}
-	],
+			template: '[breadcrumbs]',
+			note: 'Links to Home and displays About as the current page.'
+		}]
+	},
 
-	processor(req) {
+	onProcess(req) {
 		
 		if(!req.payload._request){
-			return 'breadcrumbs borked because _request is not present.'
+			return 'Breadcrumbs require a request path in _request.'
 		}
 		
 		let title = req.cargo.attributes.title

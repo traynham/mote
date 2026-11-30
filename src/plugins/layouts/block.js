@@ -4,39 +4,39 @@ export default {
 	name: 'block',
 	author: 'Jesse Traynham',
 	category: 'Layout',
-	description: 'Defines a block that can be filled later.',
 	kind: 'container',
-	syntax: "[block 'blockName']...content...[/block]",
 	version: '1.0.0',
 
-	// Content and Params details
-	content: [
-		{
-			name: 'content',
-			type: 'string',
-			required: false,
-			description: 'The default content for the block.'
-		}
-	],
-	params: [
-		{
-			name: 'blockName',
-			type: 'string',
-			required: true,
-			description: 'The name of the block.'
-		}
-	],
+	docs: {
+		flags: { markdown: 'Render the block content as Markdown.' },
+		description: 'Defines a block that can be filled later.',
+		syntax: "[block: 'blockName']...content...[/block]",
+		content: [
+			{
+				name: 'content',
+				type: 'string',
+				required: false,
+				description: 'The default content for the block.'
+			}
+		],
+		params: [
+			{
+				name: 'blockName',
+				type: 'string',
+				required: true,
+				description: 'The name of the block.'
+			}
+		],
+		examples: [
+			{
+				template: "[block: 'header']Default Header Content[/block]",
+				output: "Default Header Content",
+				note: 'This block named "header" can be filled later in a layout.'
+			}
+		]
+	},
 
-	// Examples for usage
-	examples: [
-		{
-			input: "[block 'header']Default Header Content[/block]",
-			output: 'The output depends on how the block is later used in the layout.',
-			note: 'This block named "header" can be filled later in a layout.'
-		}
-	],
-	
-	processor(req) {
+	onProcess(req) {
 		
 		let { payload } = req
 		let name = req.params[0].value
@@ -56,7 +56,7 @@ export default {
 		if(!content){ return content }
 		
 		if(req.cargo.flags.includes('markdown')){
-			return req.engine.runPlugin('markdown', {content: content})	
+			return req.engine.runPlugin('markdown', {content, payload})
 		}
 		
 		return content

@@ -1,9 +1,20 @@
 export default {
 	name: 'groupBy',
 	kind: 'container',
+	ownsContent: true,
 	category: 'Iteration',
 
-	processor(req) {
+	docs: {
+		description: 'Group an array by a property and expose the groups as items inside the tag.',
+		syntax: '[groupBy: property using items]…[/groupBy]',
+		examples: [{
+			payload: { rows: [{ kind: 'Fruit' }, { kind: 'Fruit' }, {}] },
+			template: '[groupBy: kind using rows][each: group using items][group.key]: [group.value.length]; [/each][/groupBy]',
+			output: 'Fruit: 2; Uncategorized: 1; '
+		}]
+	},
+
+	onProcess(req) {
 		
 //		console.log('GROUP REQ::', req)
 //		console.log('GROUP CARGO::', req.cargo)

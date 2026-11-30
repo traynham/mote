@@ -18,7 +18,7 @@ describe('pay plugin', () => {
 			cargo: { flags: ['keys'] }, 
 			contents: [],
 		};
-		const output = mote.plugins['pay'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['pay'], req);
 		
 		expect(output).to.include('<ul');
 		expect(output).to.include('<li>apple</li>');
@@ -32,7 +32,7 @@ describe('pay plugin', () => {
 			cargo: { flags: [] },
 			contents: [ { test: 1 }, { hello: "world" } ]
 		};
-		const output = mote.plugins['pay'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['pay'], req);
 		// Should have two <pre><code> blocks
 		expect((output.match(/<pre[\s\S]*?<code[\s\S]*?<\/code>[\s\S]*?<\/pre>/g) || []).length).to.equal(2);
 		// JSON output will be HTML-encoded, e.g., &quot;test&quot;: 1
@@ -47,7 +47,7 @@ describe('pay plugin', () => {
 			cargo: { flags: [] },
 			contents: []
 		};
-		const output = mote.plugins['pay'].processor(req);
+		const output = mote.dispatchPlugin(mote.plugins['pay'], req);
 		// Should HTML-escape brackets. Your plugin might use &lbrack; and &rbrack;, or encode the whole string
 		// Accept either literal or entity version, but prefer entity for stricter check:
 		expect(output).to.match(/(&#91;|&lbrack;|\[).*bar.*(&#93;|&rbrack;|\])/i);

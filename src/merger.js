@@ -10,11 +10,18 @@ import Lorry from '@jessetraynham/lorry'
 import * as peggy from "peggy"
 import { createSyncFn } from 'synckit'
 import walk from 'walk-sync'
+import { dispatchPlugin, hasPluginHandler } from './plugin-handler.js'
+import { renderWithPlugins, transformOutsideLiteralBlocks } from './plugin-render.js'
+
+const PAGE_CONTROL_KEYS = new Set(['layout', 'block', 'md', 'cache', 'importJSON'])
+const PAGE_DECLARATION = /^\s*\[page\.([a-zA-Z_][\w-]*)[ \t]*=[ \t]*(?:"([^"\r\n]*)"|'([^'\r\n]*)')[ \t]*\][ \t]*(?:\r?\n|$)/
 
 /**
  * Class for merging text using plugins and tags.
  */
 class Engine {
+
+	dispatchPlugin = dispatchPlugin
 	
 	// ENV
 	env = {}
@@ -60,15 +67,16 @@ class Engine {
 		let options = this.options
 		
 		// POPULATE OPTIONS
-		options.paths.app = this._getAppRoot()
+		options.paths.app = this._getAppRoot() ?? process.cwd()
 		options.removeTabs = opt.removeTabs !== false
 		options.flush_comments = opt.flush_comments !== false
 		options.debug = opt.debug == true ? true : false
+		options.throwErrors = opt.throwErrors === true
 //		options.debug = true
 		options.paths.plugins = opt.plugins ? opt.plugins : 'plugins'
 		options.paths.views = path.join( options.paths.app, opt.views ? opt.views : 'views' )
 		
-		this.setDelimiters(opt.delimiters)
+		this.setDelimiters()
 		
 	}
 	
@@ -236,6 +244,7 @@ class Engine {
 				}
 			)
 		} catch (error) {
+			if (this.options.throwErrors) throw error
 			console.log('THERE WAS AN ERROR::', error.toString())
 			return error.toString()
 		}
@@ -255,6 +264,10 @@ class Engine {
 	 * @returns {string} Merged template.
 	 */
 	merge(template, payload) {
+		return renderWithPlugins(this, () => this.mergeTemplate(template, payload))
+	}
+
+	mergeTemplate(template, payload) {
 		
 		// SET PAYLOAD TO GLOBAL PAYLOAD AND MERGE PAYLOAD.
 		payload = {...this.global_payload, ...payload}
@@ -265,10 +278,20 @@ class Engine {
 		payload._synth ??= {}
 		payload._synth.views ??= this.options.paths.views
 		
-		let matter = Matter(template)
-		
-		template = matter.content
-		payload.page = matter.data
+		const view = this.readPageTemplate(template)
+		template = view.content
+		const suppliedPage = Object.entries(payload.page ?? {}).filter(([, value]) => value !== undefined)
+		payload.page = { ...view.page, ...Object.fromEntries(suppliedPage) }
+
+		// Resolve layout defaults before the child template is evaluated.
+		const layout = this.tags.layout
+		const layoutName = payload.page.layout || payload.layout ? String(payload.page.layout) : null
+		if (layoutName && typeof layout?.loadLayout === 'function') {
+			const source = layout.loadLayout(payload, [{ value: layoutName }], { engine: this })
+			const prepared = this.readPageTemplate(source, { defaultsOnly: true })
+			payload._pageLayout = { name: layoutName, content: prepared.content }
+			payload.page = { ...prepared.page, ...payload.page }
+		}
 		
 		// IF HAS IMPORTJSON
 		if(payload.page.importJSON){
@@ -292,8 +315,8 @@ class Engine {
 		}
 		
 		//IF HAS LAYOUT
-		if(payload.page.layout || payload.layout){
-			template = `${start}layout: '${payload.page.layout}'${end}${template}${start}/layout${end}`
+		if(layoutName){
+			template = `${start}layout: '${layoutName}'${end}${template}${start}/layout${end}`
 		}
 		
 		// REMOVE COMMENTS
@@ -319,7 +342,7 @@ class Engine {
 		}
 		
 		// PROCESS
-		let processed = this.process(template, payload)
+		let processed = template ? this.process(template, payload) : ''
 		
 		let { raw, esc } = this.options.delimiters
 		
@@ -328,27 +351,41 @@ class Engine {
 			.split(esc.end).join(raw.end)
 		
 	}
+
+	// Read frontmatter and leading page declarations without evaluating template tags.
+	readPageTemplate(template, { defaultsOnly = false } = {}) {
+		let { content, data } = Matter(template)
+		const page = { __proto__: null, ...data }
+		let declaration = PAGE_DECLARATION.exec(content)
+		while (declaration) {
+			const [source, key, doubleQuoted, singleQuoted] = declaration
+			if (PAGE_CONTROL_KEYS.has(key)) {
+				throw new Error(`Set page.${key} in frontmatter or the render payload before rendering.`)
+			}
+			page[key] = doubleQuoted ?? singleQuoted
+			content = content.slice(source.length)
+			declaration = PAGE_DECLARATION.exec(content)
+		}
+
+		if (defaultsOnly) {
+			for (const key of PAGE_CONTROL_KEYS) delete page[key]
+		}
+		return { content, page }
+	}
 	
 	removeComments(text) {
 		
 		if(!this.options.flush_comments){ return text }
 		
-		// Remove single-line comments
-		text = text.replace(/(?<!:)(\/\/[^\n]*)/g, '')
-		
-		// Remove multi-line C-style comments
-		text = text.replace(/\/\*[\s\S]*?\*\//g, '')
-		
-		// Remove multi-line HTML comments
-		text = text.replace(/<!--[\s\S]*?-->/g, '')
-		
-		return text
+		return transformOutsideLiteralBlocks(this, text, source => source.replace(/(?<!:)(\/\/[^\n]*)/g, '')
+			.replace(/\/\*[\s\S]*?\*\//g, '')
+			.replace(/<!--[\s\S]*?-->/g, ''))
 		
 	}
 	
 	removeLeadingTabs(text) {
 		if(!this.options.removeTabs){ return text }
-		return text.replace(/^\t+/gm, '')
+		return transformOutsideLiteralBlocks(this, text, source => source.replace(/^\t+/gm, ''))
 	}
 	
 	
@@ -413,7 +450,7 @@ class Engine {
 		// processed = this.peggy(template, payload)
 		// return processed
 		
-		return this.peggy(template, payload)
+		return renderWithPlugins(this, () => this.peggy(template, payload))
 		
 	}
 
@@ -454,7 +491,7 @@ class Engine {
 	 *
 	 * @throws {Error} If the plugin specified by the "name" parameter does not exist.
 	 */
-	runPlugin(name, args) {
+	runPlugin(name, args = {}) {
 		
 		// Check if the plugin exists
 		if (this.tags[name]) {
@@ -468,7 +505,7 @@ class Engine {
 			}
 			
 			// Run the plugin
-			const result = this.tags[name].processor(req)
+			const result = this.dispatchPlugin(this.tags[name], req)
 			
 			// Return the result
 			return result
@@ -505,22 +542,33 @@ class Engine {
 	/**
 	 * Registers one or more plugins to be used by the instance.
 	 *
-	 * @param {...Object} plugins - The plugins to be registered. Each plugin should be an object with:
+	 * @param {...(Object|Object[])} plugins - Plugins or arrays of plugins. Each plugin should have:
 	 *  - name: The unique identifier for the plugin.
 	 *  - aliases: (optional) Additional names by which the plugin can be accessed.
 	 * Other properties of the plugin object depend on the specific plugin implementation.
 	 *
 	 * This method also assigns aliases for each plugin, if they are provided.
+	 * @returns {Engine} The engine instance.
 	 */
 	use = (...plugins) => {
-		plugins.forEach((plugin) => {
-			plugin.variant = 'original';
+		for (const definition of plugins.flat()) {
+			if (!definition || typeof definition.name !== 'string' || !definition.name) {
+				console.warn("Skipped plugin: missing 'name' property.", definition)
+				continue
+			}
+			if (!hasPluginHandler(definition)) {
+				console.warn(`Skipped plugin "${definition.name}": expected onProcess, onServer, or onBrowser.`)
+				continue
+			}
+
+			const plugin = { ...definition, variant: 'original' }
 			this.plugins[plugin.name] = plugin
 			this.tags[plugin.name] = plugin
 			if(plugin.aliases){
 				this.alias(plugin.name, plugin.aliases)
 			}
-		})
+		}
+		return this
 	}
 	
 
@@ -570,11 +618,10 @@ class Engine {
 		const pluginImports = pluginFiles.map((file) => import(join(pluginDirectory, file)))
 		const plugins = await Promise.all(pluginImports)
 		
-		for (const pluginModule of plugins) {
-			const plugin = pluginModule.default
-			plugin.path = pluginDirectory.replace(this._getAppRoot(), '')
-			plugin.suite = suite
-			this.use(plugin)
+		const relativePath = pluginDirectory.replace(this.options.paths.app, '')
+		for (const { default: exported } of plugins) {
+			const definitions = Array.isArray(exported) ? exported : [exported]
+			this.use(definitions.map(plugin => ({ ...plugin, path: relativePath, suite })))
 		}
 		
 	}
@@ -594,7 +641,12 @@ async function expressTextSynthEngine(filePath, options, callback) {
 	options._synth.template = filePath
 
 	// Merge the template with the provided data
-	const mergedText = await options.textSynth.mergeFile(filePath, options)
+	let mergedText
+	try {
+		mergedText = await options.textSynth.mergeFile(filePath, options)
+	} catch (error) {
+		return callback(error)
+	}
 
 	// Call the callback with the merged text
 	callback(null, mergedText)
