@@ -41,6 +41,7 @@ export default {
 			* Use encode delimiter for replacing delims.
 		*/
 		let exclusions = [
+			'mote',
 			'textSynth',
 			'_layoutStack',
 			'settings',

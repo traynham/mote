@@ -1,6 +1,6 @@
 # Mote
 
-Mote (MOdular Template Engine, formerly TextSynth) is an extensible text templating engine with an intuitive syntax and built-in plugin support, enabling seamless merging and manipulation of data to generate dynamic content for various applications.
+Mote is an extensible text templating engine with an intuitive syntax and built-in plugin support, enabling seamless merging and manipulation of data to generate dynamic content for various applications.
 
 ## Table of Contents
 
@@ -33,7 +33,7 @@ Until this project's npm package name is finalized, install from its GitHub
 repository. The registry package named `mote` currently belongs to another project.
 
 ```bash
-npm install github:traynham/mote
+npm install github:traynham/mote#v1.0.0
 ```
 
 ## Usage
@@ -55,7 +55,7 @@ console.log(output); // Output: Hello, World!
 
 ```
 
-Runnable [Node, plugin package, command-line, and Express starters](examples/starters/) are available in the repository.
+Runnable [Node, plugin package, command-line, and Express starters](examples/starters/) are available in the repository. The [documentation site](examples/docs/) is a larger Mote-powered example.
 
 ### Brackets in CSS and JavaScript
 
@@ -265,6 +265,67 @@ iterations by default.
 A value transformer calls a plugin on the preceding value. For example,
 `[page.title.upper()]` looks up the page title and returns it in uppercase.
 
+### MoteScript
+
+Use a MoteScript block, delimited by `[% … %]`, to write a sequence of Mote tags without a pair of brackets
+around each statement. A newline or semicolon separates statements, and
+indentation and blank lines are ignored. Quoted strings and balanced JSON or
+argument groups can contain separators. Output produced by each statement is
+concatenated, including any spaces it emits.
+
+```text
+[%
+	var: step = 0
+
+	while: step < 3
+		loop.count; var: step = loop.count;
+	/while
+%]
+```
+
+This emits `123`. Use ordinary bracket tags when surrounding template
+whitespace is part of the output.
+
+Mote removes one line ending immediately after each recognized tag by
+default. Blank lines beyond that first line ending are preserved. To preserve
+tag line endings in whitespace-sensitive templates, initialize Node with
+`await Mote({ trimTagReturns: false })` or pass the same option to
+`expressMote(app, options)`. In the browser, use
+`new Engine({ trimTagReturns: false })` from the browser bundle.
+
+### Missing-value diagnostics
+
+Direct lookups of undefined values still render as empty text. To log them,
+pass a synchronous callback to `Mote()`, `expressMote()`, or the browser
+`Engine` constructor:
+
+```js
+const mote = await Mote({
+	onMissingValue({ path, template, line, column }) {
+		console.warn(`${template ?? '<template>'}:${line}:${column} Missing value: ${path}`)
+	}
+})
+```
+
+Line and column are relative to the source fragment being rendered. Conditions,
+intentional fallbacks, and values such as `false`, `0`, and `null` do not emit
+these diagnostics.
+
+### Scoped includes
+
+Pass an object as the second argument with `-scoped` to give just that include
+additional values. For example, with render data
+`{ cardProps: { title: 'Welcome', compact: true } }`:
+
+```mote
+[include: 'partials/card.synth', cardProps -scoped]
+```
+
+Inside the partial, `[$title]` and `[compact]` read the supplied values.
+Other keys come from the surrounding payload. The overrides and top-level
+assignments stay inside the include. This is a shallow scope, so nested
+objects are shared by reference.
+
 ### Collected CSS
 
 Use `[css]…[/css]` in views, layouts, and includes to collect literal styles.
@@ -348,9 +409,9 @@ Mote can be customized using the following options:
 
 ## API
 
-- `Mote(options)`: Creates a new instance (alias of default `TextSynth` export)
+- `Mote(options)`: Creates a new instance
 - `expressMote(app, options)`: Creates a new instance and registers Express view engines
-- `expressTextSynthEngine(filePath, options, callback)`: Low-level Express view engine (legacy name)
+- `expressMoteEngine(filePath, options, callback)`: Low-level Express view engine
 - `mote.merge(template, data)`: Merges the template and data, returning the merged output
 - `mote.use(pluginOrArray, ...others)`: Registers plugin objects or arrays and returns the Mote instance
 - `mote.mergeFile(filePath, data)`: Renders a template file with the given data

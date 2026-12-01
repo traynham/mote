@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="[escape_html: page.description]">
+		<title>[page.title] · Mote</title>
+		<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+		<link rel="stylesheet" href="/assets/site.css">
+		<script src="/assets/vendor/prism.js" data-manual defer></script>
+		<script src="/assets/vendor/prism-json.js" defer></script>
+		<script src="/assets/site.js" defer></script>
+	</head>
+	<body>
+		<a class="skip" href="#content">Skip to content</a>
+		[include: 'includes/header.synth' -removeTabs]
+		<div class="shell">
+			[include: 'includes/navigation.synth' -removeTabs]
+			<main id="content" tabindex="-1">
+				[block: 'body' -markdown][/block]
+			</main>
+		</div>
+		<footer class="site-footer">
+			<span>Mote · Node and browser templating</span>
+			<a href="[site.repository]">Source on GitHub ↗</a>
+		</footer>
+	</body>
+</html>

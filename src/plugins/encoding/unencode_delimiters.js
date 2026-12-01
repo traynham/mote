@@ -8,7 +8,7 @@ export default {
 	version: '1.0.0',
 
 	docs: {
-		description: 'Unescapes TextSynth tag delimiters.',
+		description: 'Unescapes Mote tag delimiters.',
 		syntax: '[unencode_delimiters: property.path]',
 		content: [
 			{

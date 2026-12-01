@@ -1,6 +1,6 @@
 {
   "name": "mote",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0",
   "description": "Mote is an extensible text templating engine with built-in plugins, YAML frontmatter, Markdown, layouts, and Express integration.",
   "main": "index.js",
   "bin": {

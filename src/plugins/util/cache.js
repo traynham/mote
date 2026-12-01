@@ -19,7 +19,7 @@ export default {
 	},
 
 	docs: {
-		description: 'Automatically caches the content between the cache tags. If the same content is encountered again, the cached version is used. The cache is automatically invalidated and refreshed when the content changes. Optionally, old cache files can be cleaned up.',
+		description: 'Stores rendered content on disk by its content checksum. The body still runs on each render to compute the checksum. Changed output gets a different cache entry. Optional cleanup removes old entries.',
 		syntax: "[cache] ... [/cache]",
 		content: [
 			{

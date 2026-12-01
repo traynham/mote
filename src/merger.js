@@ -69,6 +69,8 @@ class Engine {
 		// POPULATE OPTIONS
 		options.paths.app = this._getAppRoot() ?? process.cwd()
 		options.removeTabs = opt.removeTabs !== false
+		options.trimTagReturns = opt.trimTagReturns !== false
+		options.onMissingValue = opt.onMissingValue
 		options.flush_comments = opt.flush_comments !== false
 		options.debug = opt.debug == true ? true : false
 		options.throwErrors = opt.throwErrors === true
@@ -225,7 +227,7 @@ class Engine {
 		
 	}
 	
-	peggy(template, payload){
+	peggy(template, payload, { throwErrors = this.options.throwErrors } = {}){
 		
 		let parsed
 		let out = []
@@ -235,6 +237,8 @@ class Engine {
 				template,
 				{
 					DEBUG: this.options.debug,
+					trimTagReturns: this.options.trimTagReturns,
+					onMissingValue: this.options.onMissingValue,
 					payload, 
 //					tagsByKind: this.tagsByKind, 
 					tags: this.tags, 
@@ -244,7 +248,7 @@ class Engine {
 				}
 			)
 		} catch (error) {
-			if (this.options.throwErrors) throw error
+			if (throwErrors) throw error
 			console.log('THERE WAS AN ERROR::', error.toString())
 			return error.toString()
 		}
@@ -426,6 +430,7 @@ class Engine {
 		
 		// MERGE
 		const template = fs.readFileSync(thePath, 'utf-8')
+		payload._synth.template = thePath
 		//return await this.merge(template, payload)
 		return this.merge(template, payload)
 		
@@ -441,7 +446,7 @@ class Engine {
 	 * 
 	 * @returns {string} The processed template with all the structures replaced by the corresponding data from the payload.
 	 */
-	process(template, payload) {
+	process(template, payload, options) {
 		
 		// DUE TO NEWER CODE, THIS FUNCTION MAY NOT BE NEEDED.
 		// WE SHOULD PROBABLY JUST CALL THIS.PEGGY() DIRECTLY INSTEAD.
@@ -450,7 +455,7 @@ class Engine {
 		// processed = this.peggy(template, payload)
 		// return processed
 		
-		return renderWithPlugins(this, () => this.peggy(template, payload))
+		return renderWithPlugins(this, () => this.peggy(template, payload, options))
 		
 	}
 
@@ -629,7 +634,7 @@ class Engine {
 }
 
 /* c8 ignore start */
-async function expressTextSynthEngine(filePath, options, callback) {
+async function expressMoteEngine(filePath, options, callback) {
 	
 	if(!options._synth) {
 		options._synth = {}
@@ -643,7 +648,7 @@ async function expressTextSynthEngine(filePath, options, callback) {
 	// Merge the template with the provided data
 	let mergedText
 	try {
-		mergedText = await options.textSynth.mergeFile(filePath, options)
+		mergedText = await (options.mote ?? options.textSynth).mergeFile(filePath, options)
 	} catch (error) {
 		return callback(error)
 	}
@@ -656,7 +661,7 @@ async function expressTextSynthEngine(filePath, options, callback) {
 
 /* c8 ignore start */
 async function expressMote(app, opt = {}) {
-	const textSynth = await initEngine(opt)
+	const mote = await initEngine(opt)
 
 	const extensions = opt.extensions || ['md', 'lay']
 	const viewEngine = Object.prototype.hasOwnProperty.call(opt, 'viewEngine')
@@ -671,7 +676,7 @@ async function expressMote(app, opt = {}) {
 
 	extList.forEach((ext) => {
 		app.engine(ext, (filePath, options, callback) => {
-			expressTextSynthEngine(filePath, { ...options, textSynth }, callback)
+			expressMoteEngine(filePath, { ...options, mote }, callback)
 		})
 	})
 
@@ -679,7 +684,7 @@ async function expressMote(app, opt = {}) {
 		app.set('view engine', viewEngine)
 	}
 
-	return textSynth
+	return mote
 }
 /* c8 ignore end */
 
@@ -692,5 +697,5 @@ async function initEngine(opt) {
 }
 
 
-export default initEngine // TextSynth
-export { initEngine, expressTextSynthEngine, expressMote, initEngine as Mote }
+export default initEngine
+export { initEngine, expressMoteEngine, expressMoteEngine as expressTextSynthEngine, expressMote, initEngine as Mote }

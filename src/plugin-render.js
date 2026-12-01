@@ -26,8 +26,9 @@ export function transformOutsideLiteralBlocks(engine, source, transform) {
 	const names = Object.keys(engine.tags).filter(name =>
 		/^[a-zA-Z_]\w*$/.test(name) && engine.tags[name].kind === 'container' && engine.tags[name].body === 'literal'
 	)
-	if (!names.length) return transform(source)
-	const blocks = new RegExp(`\\[(${names.join('|')})[ \\t\\r\\n]*\\][\\s\\S]*?\\[/\\1\\]`, 'g')
+	const compact = String.raw`\[%(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?!%\])[^"'])*%\]`
+	const literal = names.length ? `|\\[(${names.join('|')})[ \\t\\r\\n]*\\][\\s\\S]*?\\[/\\1\\]` : ''
+	const blocks = new RegExp(compact + literal, 'g')
 	let output = ''
 	let offset = 0
 	for (const block of source.matchAll(blocks)) {

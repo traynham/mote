@@ -8,7 +8,7 @@ export default {
 	kind: 'single',
 
 	docs: {
-		description: 'Escapes TextSynth tag delimiters in the provided content.',
+		description: 'Escapes Mote tag delimiters in the provided content.',
 		syntax: '[escape_delimiters: property.path]',
 		content: [
 			{

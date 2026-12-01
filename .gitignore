@@ -5,6 +5,7 @@ package-lock.json
 /cache
 /examples/*
 !/examples/starters/
+!/examples/docs/
 /node_modules
 /tests/coverage
 /tests/support/cache

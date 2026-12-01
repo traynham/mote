@@ -51,7 +51,7 @@ export default {
 			const content = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value ?? '')
 			return req.engine.runPlugin('escape_html', { content })
 		}
-		const code = value => `<pre><code>${escape(value)}</code></pre>`
+		const code = (value, language) => `<pre><code${language ? ` class="language-${language}"` : ''}>${escape(value)}</code></pre>`
 		const table = (columns, rows) => {
 			if (!rows.length) return '<p><em>None</em></p>'
 			const head = columns.map(column => `<th>${column}</th>`).join('')
@@ -65,8 +65,8 @@ export default {
 			field.description
 		]))
 		const examples = (docs.examples ?? []).map(example => [
-			code(example.template ?? example.input),
-			example.payload !== undefined ? '<p>Payload</p>' + code(example.payload) : '',
+			code(example.template ?? example.input, 'mote'),
+			example.payload !== undefined ? '<p>Payload</p>' + code(example.payload, typeof example.payload === 'object' ? 'json' : undefined) : '',
 			example.output !== undefined ? '<p>Output</p>' + code(example.output) : '',
 			example.note ? `<p>${escape(example.note)}</p>` : ''
 		].join('')).join('\n')
@@ -83,7 +83,7 @@ export default {
 				['Aliases', [].concat(plugin.aliases ?? []).join(', ')]
 			]),
 			'<h2>Syntax</h2>',
-			code(docs.syntax),
+			code(docs.syntax, 'mote'),
 			'<h2>Flags</h2>',
 			table(['Flag', 'Description'], Object.entries(docs.flags ?? {}).map(([flag, text]) => [`-${flag}`, text])),
 			'<h2>Content</h2>',

@@ -1,2 +1,2 @@
-export * from './src/merger.js'             // expressTextSynthEngine
-export { default } from './src/merger.js'   // TextSynth
+export * from './src/merger.js'
+export { default } from './src/merger.js'

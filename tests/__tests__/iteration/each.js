@@ -33,10 +33,11 @@ describe('each plugin', () => {
 		expect(textSynth.merge(input, payload)).toBe(expectedOutput)
 	})
 
-	test('Iterates over an object', () => {
+	test('Iterates over an object with line ending preservation', async () => {
+		const preservingMote = await TextSynth({ trimTagReturns: false })
 		const input = `[each: user.details][key]: [value]\n[/each]`
 		const expectedOutput = `name: John Doe\nage: 30\n`
-		expect(textSynth.merge(input, payload)).toBe(expectedOutput)
+		expect(preservingMote.merge(input, payload)).toBe(expectedOutput)
 	})
 
 	test.each([

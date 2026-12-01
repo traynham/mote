@@ -1,0 +1,8 @@
+{
+  "name": "mote-docs-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node index.js", "test": "node --test check-site.js" },
+  "dependencies": { "express": "^5.1.0", "mote": "file:../..", "prismjs": "^1.30.0" },
+  "engines": { "node": ">=24" }
+}

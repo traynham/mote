@@ -25,7 +25,8 @@ class Engine {
 		this.plugins = { ...plugins }
 		this.tags = this.plugins
 		this.parse = parse
-		//this.options = {...options}
+		this.options.trimTagReturns = options.trimTagReturns !== false
+		this.options.onMissingValue = options.onMissingValue
 		
 		this.setDelimiters()
 	}
@@ -130,6 +131,8 @@ class Engine {
 	process(template, payload = {}, options = {}) {
 		return renderWithPlugins(this, () => this.parse(template, {
 			...options,
+			trimTagReturns: this.options.trimTagReturns,
+			onMissingValue: this.options.onMissingValue,
 			payload,
 			tags: this.plugins,
 			engine: this

@@ -17,9 +17,10 @@ function command(args, cwd) {
 
 if (process.argv.includes('--consumer')) {
 	const require = createRequire(join(process.cwd(), 'package.json'))
-	const { default: Mote, Mote: namedMote, expressMote, expressTextSynthEngine } = await import(pathToFileURL(require.resolve(metadata.name)))
+	const { default: Mote, Mote: namedMote, expressMote, expressMoteEngine, expressTextSynthEngine } = await import(pathToFileURL(require.resolve(metadata.name)))
 	assert.equal(Mote, namedMote)
 	assert.equal(typeof expressTextSynthEngine, 'function')
+	assert.equal(expressMoteEngine, expressTextSynthEngine)
 	const mote = await Mote({ views: 'views' })
 	assert.equal(mote.merge('Hello, [name]!', { name: 'World' }), 'Hello, World!')
 	assert.equal(mote.merge('---json\n{"title":"Book"}\n---\n[page.title]'), 'Book')

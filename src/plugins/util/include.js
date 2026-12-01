@@ -13,10 +13,11 @@ export default {
 	docs: {
 		flags: {
 			removeTabs: 'Remove tabs from the included source on Node.',
-			markdown: 'Render the included source as Markdown in the browser.'
+			markdown: 'Render the included source as Markdown in the browser.',
+			scoped: 'Pass a payload object as the second argument. Its keys override inherited values for this include.'
 		},
 		description: 'Include a template partial from a specified file and merge it with the current template.',
-		syntax: "[include: 'path/to/partial']",
+		syntax: "[include: 'path/to/partial'] or [include: 'path/to/partial', props -scoped]",
 		examples: [
 			{
 				template: "[include: 'partials/header.synth']\nWelcome to our website!\n[include: 'partials/footer.synth']\n",
@@ -59,9 +60,10 @@ export default {
 		// Process the included file content using the engine, passing in the file's content and the payload.
 		// This allows nested includes and processing of other tags within the included file.
 		const partial = req.engine.readPageTemplate(fileContent, { defaultsOnly: true })
-		const payload = Object.keys(partial.page).length
+		const parent = Object.keys(partial.page).length
 			? { ...req.payload, page: { ...req.payload.page, ...partial.page } }
 			: req.payload
+		const payload = this.scopedPayload(req, parent, includePath)
 		const mergedContent = req.engine.process(partial.content, payload)
 		
 		// Return the processed content of the included file.
@@ -75,14 +77,29 @@ export default {
 		
 		//const content = this.fetchSync(req.content)
 		const content = req.engine.fetchSync(req.content)
-		const processed = req.engine.process(content, req.payload)
+		const payload = this.scopedPayload(req, req.payload, req.content)
+		const processed = req.engine.process(content, payload)
 		
 		if(req.cargo.flags.includes('markdown')){
-			return req.engine.runPlugin('markdown', { content: processed, payload: req.payload })
+			return req.engine.runPlugin('markdown', { content: processed, payload })
 		} else {
 			return processed
 		}
 		
+	},
+
+	scopedPayload(req, parent, template) {
+		if (!req.cargo?.flags.includes('scoped')) return parent
+		const props = req.contents?.[1]
+		if (!props || typeof props !== 'object' || Array.isArray(props)) {
+			throw new TypeError('The include -scoped flag requires a payload object as its second argument.')
+		}
+		return {
+			...parent,
+			...props,
+			_synth: { ...parent._synth, template },
+			_variables: { ...parent._variables }
+		}
 	},
 /*
 	fetchSync(path) {

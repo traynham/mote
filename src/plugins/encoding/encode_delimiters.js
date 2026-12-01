@@ -8,7 +8,7 @@ export default {
 	kind: 'single',
 
 	docs: {
-		description: 'Encodes TextSynth tag delimiters in the provided content.',
+		description: 'Encodes Mote tag delimiters in the provided content.',
 		syntax: '[encode_delimiters: property.path]',
 		content: [
 			{

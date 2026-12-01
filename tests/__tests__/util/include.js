@@ -1,6 +1,7 @@
 import { describe, expect, test } from '@jest/globals'
 import TextSynth from '../index.js'
 import include from '../../../src/plugins/util/include.js'
+import { Engine as BrowserEngine } from '../../../src/dist/engine.js'
 
 
 const textSynth = await TextSynth()
@@ -15,6 +16,22 @@ const payload = {
 console.log = () => {}
 
 describe('include plugin', () => {
+	test('scopes an explicit payload to the include on Node', () => {
+		const source = "[include: 'scoped-include.synth', props -scoped]|[name]|[local]"
+		expect(textSynth.merge(source, {
+			...payload, name: 'Parent', prefix: 'Hello', props: { name: 'Ada', count: 0, ready: false }
+		})).toBe('Hello Ada (0, false)|Parent|')
+	})
+
+	test('scopes an explicit payload to the include in the browser', () => {
+		const browser = new BrowserEngine()
+		browser.env.platform = 'browser'
+		browser.fetchSync = () => '[prefix] [name] ([$count], [ready])[var: local = true]'
+		const source = "[include: '/partial.synth', props -scoped]|[name]|[local]"
+		expect(browser.process(source, {
+			name: 'Parent', prefix: 'Hello', props: { name: 'Ada', count: 0, ready: false }
+		})).toBe('Hello Ada (0, false)|Parent|')
+	})
 
 	test('merges a browser include as plain text when Markdown is disabled', () => {
 		const engine = {

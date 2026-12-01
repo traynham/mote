@@ -100,8 +100,7 @@ describe('frontmatter compatibility', () => {
 	test('uses layout defaults inside explicit layout tags', () => {
 		const source = "[layout: 'shared-page.lay'][block_set: 'body'][page.title] | [page.theme][/block_set][/layout]"
 		const html = mote.merge(source, { page: { title: 'Explicit title' } })
-		expect(html).toContain('Layout Explicit title | Layout theme')
-		expect(html).toContain('\nExplicit title | Layout theme')
+		expect(html).toBe('Layout Explicit title | Layout themeExplicit title | Layout theme')
 	})
 
 	test('shares page values passed through the Express view engine', async () => {

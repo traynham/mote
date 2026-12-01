@@ -448,7 +448,7 @@ plugins["encode_delimiters"] = {
 	category: "Encoding",
 	kind: "single",
 	docs: {
-	description: "Encodes TextSynth tag delimiters in the provided content.",
+	description: "Encodes Mote tag delimiters in the provided content.",
 	syntax: "[encode_delimiters: property.path]",
 	content: [{
 	name: "content",
@@ -483,7 +483,7 @@ plugins["escape_delimiters"] = {
 	category: "Encoding",
 	kind: "single",
 	docs: {
-	description: "Escapes TextSynth tag delimiters in the provided content.",
+	description: "Escapes Mote tag delimiters in the provided content.",
 	syntax: "[escape_delimiters: property.path]",
 	content: [{
 	name: "content",
@@ -605,7 +605,7 @@ plugins["unencode_delimiters"] = {
 	kind: "single",
 	version: "1.0.0",
 	docs: {
-	description: "Unescapes TextSynth tag delimiters.",
+	description: "Unescapes Mote tag delimiters.",
 	syntax: "[unencode_delimiters: property.path]",
 	content: [{
 	name: "content",
@@ -642,7 +642,7 @@ plugins["unescape_delimiters"] = {
 	kind: "single",
 	version: "1.0.0",
 	docs: {
-	description: "Unescapes TextSynth tag delimiters.",
+	description: "Unescapes Mote tag delimiters.",
 	syntax: "[unescape_delimiters: property.path]",
 	content: [{
 	name: "content",
@@ -2319,7 +2319,7 @@ plugins["cache"] = {
 	cacheCleanup: false
 },
 	docs: {
-	description: "Automatically caches the content between the cache tags. If the same content is encountered again, the cached version is used. The cache is automatically invalidated and refreshed when the content changes. Optionally, old cache files can be cleaned up.",
+	description: "Stores rendered content on disk by its content checksum. The body still runs on each render to compute the checksum. Changed output gets a different cache entry. Optional cleanup removes old entries.",
 	syntax: "[cache] ... [/cache]",
 	content: [{
 	name: "content",
@@ -2515,10 +2515,11 @@ plugins["include"] = {
 	docs: {
 	flags: {
 	removeTabs: "Remove tabs from the included source on Node.",
-	markdown: "Render the included source as Markdown in the browser."
+	markdown: "Render the included source as Markdown in the browser.",
+	scoped: "Pass a payload object as the second argument. Its keys override inherited values for this include."
 },
 	description: "Include a template partial from a specified file and merge it with the current template.",
-	syntax: "[include: 'path/to/partial']",
+	syntax: "[include: 'path/to/partial'] or [include: 'path/to/partial', props -scoped]",
 	examples: [{
 	template: "[include: 'partials/header.synth']\nWelcome to our website!\n[include: 'partials/footer.synth']\n",
 	output: "Heder and footer text retrieved.",
@@ -2558,9 +2559,10 @@ plugins["include"] = {
 		// Process the included file content using the engine, passing in the file's content and the payload.
 		// This allows nested includes and processing of other tags within the included file.
 		const partial = req.engine.readPageTemplate(fileContent, { defaultsOnly: true })
-		const payload = Object.keys(partial.page).length
+		const parent = Object.keys(partial.page).length
 			? { ...req.payload, page: { ...req.payload.page, ...partial.page } }
 			: req.payload
+		const payload = this.scopedPayload(req, parent, includePath)
 		const mergedContent = req.engine.process(partial.content, payload)
 		
 		// Return the processed content of the included file.
@@ -2573,14 +2575,28 @@ plugins["include"] = {
 		
 		//const content = this.fetchSync(req.content)
 		const content = req.engine.fetchSync(req.content)
-		const processed = req.engine.process(content, req.payload)
+		const payload = this.scopedPayload(req, req.payload, req.content)
+		const processed = req.engine.process(content, payload)
 		
 		if(req.cargo.flags.includes('markdown')){
-			return req.engine.runPlugin('markdown', { content: processed, payload: req.payload })
+			return req.engine.runPlugin('markdown', { content: processed, payload })
 		} else {
 			return processed
 		}
 		
+	},
+	scopedPayload(req, parent, template) {
+		if (!req.cargo?.flags.includes('scoped')) return parent
+		const props = req.contents?.[1]
+		if (!props || typeof props !== 'object' || Array.isArray(props)) {
+			throw new TypeError('The include -scoped flag requires a payload object as its second argument.')
+		}
+		return {
+			...parent,
+			...props,
+			_synth: { ...parent._synth, template },
+			_variables: { ...parent._variables }
+		}
 	},
 	variant: "original"
 }
@@ -2728,7 +2744,7 @@ plugins["man"] = {
 			const content = typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value ?? '')
 			return req.engine.runPlugin('escape_html', { content })
 		}
-		const code = value => `<pre><code>${escape(value)}</code></pre>`
+		const code = (value, language) => `<pre><code${language ? ` class="language-${language}"` : ''}>${escape(value)}</code></pre>`
 		const table = (columns, rows) => {
 			if (!rows.length) return '<p><em>None</em></p>'
 			const head = columns.map(column => `<th>${column}</th>`).join('')
@@ -2742,8 +2758,8 @@ plugins["man"] = {
 			field.description
 		]))
 		const examples = (docs.examples ?? []).map(example => [
-			code(example.template ?? example.input),
-			example.payload !== undefined ? '<p>Payload</p>' + code(example.payload) : '',
+			code(example.template ?? example.input, 'mote'),
+			example.payload !== undefined ? '<p>Payload</p>' + code(example.payload, typeof example.payload === 'object' ? 'json' : undefined) : '',
 			example.output !== undefined ? '<p>Output</p>' + code(example.output) : '',
 			example.note ? `<p>${escape(example.note)}</p>` : ''
 		].join('')).join('\n')
@@ -2760,7 +2776,7 @@ plugins["man"] = {
 				['Aliases', [].concat(plugin.aliases ?? []).join(', ')]
 			]),
 			'<h2>Syntax</h2>',
-			code(docs.syntax),
+			code(docs.syntax, 'mote'),
 			'<h2>Flags</h2>',
 			table(['Flag', 'Description'], Object.entries(docs.flags ?? {}).map(([flag, text]) => [`-${flag}`, text])),
 			'<h2>Content</h2>',
@@ -2817,6 +2833,7 @@ plugins["pay"] = {
 			* Use encode delimiter for replacing delims.
 		*/
 		let exclusions = [
+			'mote',
 			'textSynth',
 			'_layoutStack',
 			'settings',

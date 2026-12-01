@@ -21,6 +21,21 @@
 		if (DEBUG) console.log(`DEBUG › ${title} ›`, message)
 	}
 
+	function outputLookup(value, path, position) {
+		if (value !== undefined || !options.onMissingValue) return value
+		try {
+			options.onMissingValue({
+				path,
+				template: payload?._synth?.template,
+				line: position.start.line,
+				column: position.start.column
+			})
+		} catch {
+			// Diagnostics must not change the rendered output.
+		}
+		return value
+	}
+
 	function processContent(content, cargo) {
 
 		let contents = Array.isArray(content) ? content : [content];
@@ -222,17 +237,25 @@ start "Start"
 expression "Expression"
 	=	@( rawCodeElement )
 	/	@( text )
-	/	@( forcedLookup )
 	/	@( markdownLabel )
 	/	@( wikiLink )
+	/	item:executableTag ending:tagReturn {
+			return ending && typeof item.text === 'string'
+				? { ...item, text: item.text + ending }
+				: item
+		}
+	/	@( cssAttributeSelector )
+	/	@( bracketText )
+
+executableTag
+	=	@( compactBlock )
+	/	@( forcedLookup )
 	/	@( htmlVariableTag )
 	/	@( varTag )
 	/	@( tag )
 	/	@( mal )
 	/	@( containerTag )
 	/	@( merge )
-	/	@( cssAttributeSelector )
-	/	@( bracketText )
 
 rawCodeElement "Raw Code Element"
 	=	literal:$(scriptElement / styleElement)
@@ -313,16 +336,68 @@ cssAttributeSelector "CSS Attribute Selector"
 // MERGE
 forcedLookup "Explicit Payload Lookup"
 	=	"[" _ "$" key:$([a-zA-Z_] [a-zA-Z0-9_]* ("." [a-zA-Z0-9_]+)*) _ "]" {
-			return { render: _getValueFromPath(key, payload), text: text() }
+			return { render: outputLookup(_getValueFromPath(key, payload), key, location()), text: text() }
 		}
 
 // The HTML var element shares its name with Mote's assignment plugin.
 htmlVariableTag
 	=	"[var]" &{ return input.includes('[/var]', location().end.offset) }
-		content:expression* "[/var]" {
+		tagReturn content:expression* "[/var]" {
 			const render = content.map(item => item.render).join('')
 			return { render: `<var>${render}</var>`, text: text() }
 		}
+
+compactBlock "MoteScript block"
+	=	statements:compactSource {
+			const items = statements.filter(Boolean)
+			if (!items.length) return { render: '', text: text() }
+
+			let template = ''
+			for (const item of items) {
+				item.offset = template.length
+				template += `[${item.source}]`
+			}
+			try {
+				return { render: engine.process(template, payload, { throwErrors: true }), text: text() }
+			} catch (cause) {
+				const offset = cause?.location?.start.offset
+				const item = Number.isInteger(offset) ? items.findLast(item => item.offset <= offset) : items[0]
+				error(`MoteScript: ${cause?.message ?? String(cause)}`, item?.location ?? location())
+			}
+		}
+	/	"[%" { error('Invalid or unterminated MoteScript block.') }
+
+compactSource
+	=	"[%" compactSeparator* lines:(@compactStatement compactSeparator+)* last:compactStatement? "%]" {
+			return [...lines, last]
+		}
+
+compactSeparator
+	=	[ \t\r\n;]
+
+compactStatement
+	=	source:$((compactQuoted / compactGroup / !"%]" [^;\r\n(){}\[\]"'])+) {
+			const value = source.trim()
+			if (!value) return null
+			const head = /^\/?\$?([a-zA-Z_]\w*)/.exec(value)
+			const prose = /^(?:\/|\$)?[a-zA-Z_][\w.]*\s+[a-zA-Z_][\w\s.]*$/.test(value)
+			if (!head || (prose && !tags?.[head[1]])) {
+				error('Expected a Mote tag or expression in the MoteScript block.')
+			}
+			return { source: value, location: location() }
+		}
+
+compactGroup
+	=	"(" compactNested* ")"
+	/	"[" compactNested* "]"
+	/	"{" compactNested* "}"
+
+compactNested
+	=	compactQuoted / compactGroup / [^(){}\[\]"']
+
+compactQuoted
+	=	'"' ("\\" . / [^"\\])* '"'
+	/	"'" ("\\" . / [^'\\])* "'"
 
 rawContainerClose
 	=	"[/" name:identifier "]" &{ return rawContainers.at(-1) === name.value }
@@ -333,6 +408,7 @@ rawTemplatePart
 	/	literalContainer
 	/	"[ignore]" (!"[/ignore]" .)* "[/ignore]"
 	/	escapedChar
+	/	compactSource
 	/	markdownBrackets
 	/	.
 
@@ -414,7 +490,7 @@ merge "Merge Tag"
 
 			if(tagName.type == 'identifier') {
 				return {
-					render: _getValueFromPath(tagName.value, payload),
+					render: outputLookup(_getValueFromPath(tagName.value, payload), tagName.value, location()),
 					text: text()
 				}
 			}
@@ -422,7 +498,9 @@ merge "Merge Tag"
 			// MAY NOT BE NEEDED IF NEXT SECTION IS FIXED.
 			if(tagName.type == 'objectField') {
 				return {
-					render: tagName.value,
+					render: tagName.directLookup
+						? outputLookup(tagName.value, text().slice(1, -1).trim(), location())
+						: tagName.value,
 					text: text()
 				}
 			}
@@ -608,18 +686,18 @@ container_signatures "Container Signatures"
 
 	// SIGNATURE › CONTAINER › WITHOUT CONTENT
 	/	"[" tagName:identifier &{ return isContainer(tagName.value) && !tags[tagName.value].ownsContent }
-		":" _ params:arguments _ "]" _ "[/" close:identifier "]"
+		":" _ params:arguments _ "]" "[/" close:identifier "]"
 		{
 			debug('TRIGGER :: CONTAINER WITHOUT CONTENT', tagName)
 			return { tagName, close, params, content: [] }
 		}
 		
 	// SIGNATURE › CONTAINER › IF
-	/	"[if:" _ cond:ifArguments _ "]" _
+	/	"[if:" _ cond:ifArguments _ "]" tagReturn
 			content:$(rawIfPart*)
 			elseIfBranches: (ElseIfBranch)*
 			elseBranches: (ElseBranch)*
-		"[/if]" _
+		"[/if]"
 		{
 			
 			debug('TRIGGER :: CONTAINER', 'IF')
@@ -675,22 +753,22 @@ container_signatures "Container Signatures"
 	/	"[" tagName:identifier &{ return isContainer(tagName.value) && tags[tagName.value].ownsContent }
 		header:(
 			&{ return tags[tagName.value].parameters === 'raw' }
-				raw:(":" @rawContainerParameters)? _ "]" { return { params: [], paramsRaw: raw?.trim() ?? '' } }
-			/ ":" _ params:arguments _ "]" nl { return { params } }
+				raw:(":" @rawContainerParameters)? _ "]" tagReturn { return { params: [], paramsRaw: raw?.trim() ?? '' } }
+			/ ":" _ params:arguments _ "]" tagReturn { return { params } }
 		)
 		&{ rawContainers.push(tagName.value); return true }
 		body:$(rawOwnedPart*)
 		&{ rawContainers.pop(); return true }
-		"[/" close:identifier "]" nl &{ return close.value === tagName.value } {
+		"[/" close:identifier "]" &{ return close.value === tagName.value } {
 			return { tagName, close, ...header, content: [{ text: body, render: '' }] }
 		}
 
 	// SIGNATURE › CONTAINER › WITH ARGS??
-	/	"[" tagName:identifier &{ return isContainer(tagName.value) }  ":" _ params:arguments _ "]" nl
+	/	"[" tagName:identifier &{ return isContainer(tagName.value) }  ":" _ params:arguments _ "]" tagReturn
 			&{ openContainers.push(tagName.value); return true }
 			content:expression*
 			&{ openContainers.pop(); return true }
-		"[/" close:identifier "]" nl
+		"[/" close:identifier "]"
 		{
 			debug('TRIGGER :: CONTAINER WITH ARGS', tagName)
 			debug('TRIGGER :: CONTAINER WITH ARGS › PARAMS', params)
@@ -712,12 +790,12 @@ container_signatures "Container Signatures"
 		}
 		
 	// SIGNATURE › CONTAINER › WITHOUT COLON, WITH ARGS
-	/	"[" tagName:identifier &{ return isContainer(tagName.value) } _ params:arguments? "]" nl
+	/	"[" tagName:identifier &{ return isContainer(tagName.value) } _ params:arguments? "]" tagReturn
 			//content:(expression* / _)
 			&{ openContainers.push(tagName.value); return true }
 			content:expression*
 			&{ openContainers.pop(); return true }
-		"[/" close:identifier "]" nl
+		"[/" close:identifier "]"
 		{
 			debug('TRIGGER :: CONTAINER WITHOUT COLON, WITH ARGS', tagName)
 			debug('TRIGGER :: CONTAINER WITHOUT COLON, WITH ARGS › CONTENT', content)
@@ -789,7 +867,8 @@ ifArguments
 	= ifArg|..,delimiter|
 
 delimiter
-	=	_ [, ] _
+	=	_ "," _
+	/	[ \t\r\n]+ &("-" [a-zA-Z_])
 
 ifArg
 	=	logicalOrExpression
@@ -859,7 +938,11 @@ objectField
 
 		let segments = { type: "segments", segments: [...root, ...path.segments] };
 
-		return {type: 'objectField', value:_getValueFromPath(segments, payload)}
+		return {
+			type: 'objectField',
+			value: _getValueFromPath(segments, payload),
+			directLookup: path.segments.every(segment => segment.type !== 'plugin')
+		}
 		*/
 		
 		let segments = { type: "segments", segments: [obj, ...path.segments] };
@@ -870,7 +953,7 @@ objectField
 	/	obj:identifier "[" field:(identifier / quotedText / number) "]" {
 			let path = _getValueFromPath(obj, payload)
 			let val = _getValueFromPath(field, payload)
-			return { type: 'objectField', value: path[val]}
+			return { type: 'objectField', value: path?.[val], directLookup: true }
 		}
 
 
@@ -911,8 +994,8 @@ text "Text"
 _ "Whitespace"
 	= [ \t\n\r]*
 
-nl "New Line"
-	= [\t\n\r]?
+tagReturn
+	= $(&{ return options.trimTagReturns !== false } ("\r\n" / "\n" / "\r"))?
 
 // =========
 //   CARGO
@@ -1057,7 +1140,7 @@ otherValue
 
 // IF › ElseIfBranch
 ElseIfBranch
-  = "[else:" _ cond:ifArguments _ "]" nl
+  = "[else:" _ cond:ifArguments _ "]" tagReturn
 	body:$(rawIfPart*)
 	{
 	  return { params: cond, condition: cond, content: body };
@@ -1065,7 +1148,7 @@ ElseIfBranch
 
 // IF › ElseBranch
 ElseBranch
-	=	"[else]" _ body:$(rawIfPart*)
+	=	"[else]" tagReturn body:$(rawIfPart*)
 		{		
 			return { content: body };
 		}

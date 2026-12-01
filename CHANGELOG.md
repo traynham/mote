@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
+- Trim one line ending after a tag by default. Set `trimTagReturns: false` to preserve it.
+- Add opt-in `onMissingValue` diagnostics that preserve silent output for unresolved lookups.
+- Add optional scoped payload objects for includes on Node and in the browser.
+- Add a searchable documentation site with editable examples and a MoteScript playground.
+
+- Add MoteScript blocks with newline and optional semicolon separators.
 - Add a command-line renderer with JSON payloads, standard input, and file output.
 - Add typed `[var]` assignments and `[while]` loops with per-iteration metadata.
 - Collect `[css]` blocks from views, layouts, and includes into one stylesheet.
