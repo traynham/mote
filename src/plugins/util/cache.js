@@ -44,7 +44,7 @@ export default {
 		
 		// Create cache directory if it doesn't exist
 		if (!fs.existsSync(cacheFolder)) {
-			fs.mkdirSync(cacheFolder)
+			fs.mkdirSync(cacheFolder, { recursive: true })
 		}
 		
 		// Cleanup cache if the setting is enabled
@@ -66,14 +66,9 @@ export default {
 			}
 		}
 		
-		// Process the content
-		const processedContent = req.engine.merge(req.content, req.payload)
-		
-		// Cache the processed content
-		fs.writeFileSync(cacheFilePath, processedContent, 'utf-8')
-		
-		// Return the processed content
-		return processedContent
+		// Mote has already rendered the body before calling this handler.
+		fs.writeFileSync(cacheFilePath, req.content, 'utf-8')
+		return req.content
 		
 	},
 	

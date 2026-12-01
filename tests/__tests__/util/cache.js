@@ -1,16 +1,20 @@
-import { describe, expect, test, jest } from '@jest/globals'
+import { afterAll, describe, expect, test, jest } from '@jest/globals'
 import TextSynth from '../index.js'
-import { randomUUID } from 'crypto'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 
 jest.useRealTimers() // Ensure we're using real timers
 
 const textSynth = await TextSynth()
+const root = mkdtempSync(join(tmpdir(), 'mote-cache-test-'))
+afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 textSynth.pluginSettings(
 	'cache', 
 	{
-		cacheFolder: `./tests/support/cache/${randomUUID()}`,
+		cacheFolder: join(root, 'nested', 'cache'),
 		cacheDuration: 1, // days
 		cacheCleanup: true
 	}
@@ -36,6 +40,14 @@ const template2 = `
 
 
 describe('cache plugin', () => {
+	test('writes the first page render without recursively merging the cache wrapper', async () => {
+		const engine = await TextSynth()
+		engine.pluginSettings('cache', { cacheFolder: join(root, 'page-cache') })
+		const input = '---\ncache: true\n---\nHello [name]'
+		expect(engine.merge(input, { name: 'Ada' })).toBe('Hello Ada')
+		expect(engine.merge(input, { name: 'Ada' })).toBe('Hello Ada')
+		expect(engine.merge(input, { name: 'Grace' })).toBe('Hello Grace')
+	})
 
 	test('caches the content and serves it if not expired', async () => {
 		const input = template

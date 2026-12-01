@@ -16,6 +16,12 @@ const payload = {
 console.log = () => {}
 
 describe('include plugin', () => {
+	test('requires an object for an explicitly scoped include', async () => {
+		const mote = await TextSynth({ throwErrors: true })
+		expect(() => mote.merge("[include: 'header.synth', 'invalid' -scoped]", payload)).toThrow(
+			'The include -scoped flag requires a payload object'
+		)
+	})
 	test('scopes an explicit payload to the include on Node', () => {
 		const source = "[include: 'scoped-include.synth', props -scoped]|[name]|[local]"
 		expect(textSynth.merge(source, {

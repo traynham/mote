@@ -5,6 +5,7 @@
 - Trim one line ending after a tag by default. Set `trimTagReturns: false` to preserve it.
 - Add opt-in `onMissingValue` diagnostics that preserve silent output for unresolved lookups.
 - Add optional scoped payload objects for includes on Node and in the browser.
+- Fix first-render recursion when caching a page with YAML frontmatter.
 - Add a searchable documentation site with editable examples and a MoteScript playground.
 
 - Add MoteScript blocks with newline and optional semicolon separators.
