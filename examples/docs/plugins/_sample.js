@@ -19,7 +19,7 @@ export default function samplePlugin(examples) {
 				`<details data-payload${sample.payload ? ' open' : ' hidden'}><summary>Payload</summary><pre><code class="language-json">${preserveLines(highlight(JSON.stringify(sample.payload ?? {}, null, 2), 'json'))}</code></pre></details>`,
 				`<div class="sample-result"><div class="sample-output-bar"><span>Output</span><button type="button" class="copy" data-refresh hidden>Refresh</button><span role="status"></span></div><pre${sample.outputLanguage === 'json' ? ' data-json' : ''}>${preserveLines(output)}</pre></div>`,
 				'</figure>'
-			].join('')
+			].join('') + '\n'
 		}
 	}
 }

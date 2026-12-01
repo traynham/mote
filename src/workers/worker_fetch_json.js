@@ -7,6 +7,7 @@ runAsWorker(async (uri) => {
 	
 	// Initialize a Lorry instance to handle responses
 	let lorry = new Lorry()
+	const failure = (...args) => ({ err: { ...lorry.Throw(...args).err } })
 	
 	// Define a timeout value in milliseconds, e.g., 5000 for 5 seconds
 	const TIMEOUT_MS = 5000
@@ -25,7 +26,7 @@ runAsWorker(async (uri) => {
 		
 		// Check if the result is a valid response (status code 200-299)
 		if (!result.ok) {
-			return lorry.Throw(result.status)
+			return failure(result.status)
 		}
 		
 		// Get the Content-Type header from the response
@@ -50,19 +51,19 @@ runAsWorker(async (uri) => {
 			} catch (error) {
 				
 				// If parsing fails, handle the error using Lorry
-				return lorry.Throw(418, `ERROR: Content could not be parsed as JSON › ${uri}`)
+				return failure(418, `ERROR: Content could not be parsed as JSON › ${uri}`)
 				
 			}
 			
 		}
 		
-		// Return the Lorry object with the parsed value
-		return lorry
+		// Worker messages must use structured-cloneable data.
+		return { value: lorry.value }
 
 	} catch (error) {
 		
 		// Handle any fetch or parsing error using Lorry
-		return lorry.Throw(`An error occurred while fetching URI: ${uri}, Error: ${error.message}`)
+		return failure(`An error occurred while fetching URI: ${uri}, Error: ${error.message}`)
 		
 	}
 

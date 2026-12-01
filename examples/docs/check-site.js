@@ -67,6 +67,8 @@ test('every guide renders through the Mote layout', async () => {
 	assert.match(home, /language-mote/)
 	assert.match(home, /<style>[\s\S]*background-size: 28px 28px;[\s\S]*<\/style>/)
 	const layouts = await (await get('/docs/layouts')).text()
+	assert.match(layouts, /<h2>Pass values to a partial<\/h2>/)
+	assert.match(layouts, /class="token flag keyword">-scoped<\/span>/)
 	assert.match(layouts, /class="wikilink" href="\/docs\/getting-started"/)
 	assert.match(layouts, /wikilink--missing/)
 	const loops = await (await get('/docs/control-flow')).text()
