@@ -2,6 +2,8 @@
 title: "Variables and control flow"
 description: "Use typed variables, conditionals, each loops, while loops, and loop metadata."
 group: "Guides"
+url: "/docs/control-flow"
+order: 50
 layout: site.lay
 block: body
 md: false

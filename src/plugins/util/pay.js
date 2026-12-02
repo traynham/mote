@@ -8,6 +8,7 @@ export default {
 	version: '1.0.0',
 
 	docs: {
+		flagExamples: [{ template: '[pay: -keys]', note: 'List the render payload keys.' }],
 		description: 'Render payload values as JSON for debugging.',
 		syntax: '[pay], [pay: value], [pay: -keys]',
 		flags: { keys: 'List payload keys without printing their values.' },

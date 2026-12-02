@@ -10,19 +10,23 @@
 		<script src="/assets/vendor/prism.js" data-manual defer></script>
 		<script src="/assets/vendor/prism-json.js" defer></script>
 		<script src="/assets/site.js" defer></script>
+		<script src="/assets/search.js" defer></script>
 	</head>
 	<body>
 		<a class="skip" href="#content">Skip to content</a>
-		[include: 'includes/header.synth' -removeTabs]
+		[include: 'includes/header.inc' -removeTabs]
 		<div class="shell">
-			[include: 'includes/navigation.synth' -removeTabs]
-			<main id="content" tabindex="-1">
-				[block: 'body' -markdown][/block]
-			</main>
+			[include: 'includes/navigation.inc' -removeTabs]
+			<div class="content-scroll">
+				<main id="content" tabindex="-1">
+					[block: 'body' -markdown][/block]
+				</main>
+				<footer class="site-footer">
+					<span>Mote · Node and browser templating</span>
+					<a href="[site.repository]">Source on GitHub ↗</a>
+				</footer>
+			</div>
 		</div>
-		<footer class="site-footer">
-			<span>Mote · Node and browser templating</span>
-			<a href="[site.repository]">Source on GitHub ↗</a>
-		</footer>
+		[include: 'includes/search.inc' -removeTabs]
 	</body>
 </html>

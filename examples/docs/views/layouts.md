@@ -2,6 +2,8 @@
 title: "Pages and layouts"
 description: "Compose layouts, blocks, includes, YAML frontmatter, wiki links, and collected CSS."
 group: "Guides"
+url: "/docs/layouts"
+order: 60
 layout: site.lay
 block: body
 md: false
@@ -31,7 +33,7 @@ An include inherits the surrounding payload. To override selected keys for
 one include, pass an object and the `-scoped` flag. For example, with
 `cardProps: { title: 'Welcome', compact: true }` in the render payload:
 
-[docSnippet: "[include: 'partials/card.synth', cardProps -scoped]"]
+[docSnippet: "[include: 'partials/card.inc', cardProps -scoped]"]
 
 The partial can read <code>&#91;$title&#93;</code> and <code>&#91;compact&#93;</code>.
 Those values and assignments made in the partial stay inside that include.

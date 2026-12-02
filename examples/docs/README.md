@@ -2,8 +2,8 @@
 
 This Express site uses Mote for its HTML layout, Markdown guides, includes,
 navigation loops, wiki links, collected CSS, custom example tags, and built-in
-plugin manuals. Search indexes frontmatter, guide text, and plugin manuals at
-startup. The playground runs editable templates and JSON payloads in an isolated
+plugin manuals. Search uses view frontmatter, guide text, and the registered
+plugins' documentation. The playground runs editable templates and JSON payloads in an isolated
 browser worker. Its preset templates come from the example catalog.
 
 ## Run locally
@@ -22,9 +22,12 @@ at the checkout so the documentation stays in sync with the engine.
 
 ## Maintain the site
 
-- Add a Markdown view in `views/` with title, description, and group in its YAML
-  frontmatter, then add its route in `core/catalog.js`.
-- Add runnable examples to `core/examples.js` and reference them with the
-  documentation sample plugin.
-- Update built-in manuals in the plugins' `docs` objects.
+- Add a `.md` view in `views/` with `title`, `description`, `url`, `group`,
+  and `order` in its YAML frontmatter. The page route, sidebar, search, and
+  wiki-link resolver all use that frontmatter.
+- Use `.lay` for layouts and `.inc` for reusable includes.
+- Add custom Express endpoints in `routes/`. Each JavaScript file exports a
+  function that takes the Express app and registers its routes.
+- Add runnable examples to `examples.js` and use the `docSample` tag in the view.
+- Update built-in manuals and flag examples in the plugin's `docs` object.
 - Run `npm --prefix examples/docs test` to check routes, search, and examples.

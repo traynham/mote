@@ -18,12 +18,12 @@ console.log = () => {}
 describe('include plugin', () => {
 	test('requires an object for an explicitly scoped include', async () => {
 		const mote = await TextSynth({ throwErrors: true })
-		expect(() => mote.merge("[include: 'header.synth', 'invalid' -scoped]", payload)).toThrow(
+		expect(() => mote.merge("[include: 'header.inc', 'invalid' -scoped]", payload)).toThrow(
 			'The include -scoped flag requires a payload object'
 		)
 	})
 	test('scopes an explicit payload to the include on Node', () => {
-		const source = "[include: 'scoped-include.synth', props -scoped]|[name]|[local]"
+		const source = "[include: 'scoped-include.inc', props -scoped]|[name]|[local]"
 		expect(textSynth.merge(source, {
 			...payload, name: 'Parent', prefix: 'Hello', props: { name: 'Ada', count: 0, ready: false }
 		})).toBe('Hello Ada (0, false)|Parent|')
@@ -33,7 +33,7 @@ describe('include plugin', () => {
 		const browser = new BrowserEngine()
 		browser.env.platform = 'browser'
 		browser.fetchSync = () => '[prefix] [name] ([$count], [ready])[var: local = true]'
-		const source = "[include: '/partial.synth', props -scoped]|[name]|[local]"
+		const source = "[include: '/partial.inc', props -scoped]|[name]|[local]"
 		expect(browser.process(source, {
 			name: 'Parent', prefix: 'Hello', props: { name: 'Ada', count: 0, ready: false }
 		})).toBe('Hello Ada (0, false)|Parent|')
@@ -46,7 +46,7 @@ describe('include plugin', () => {
 			process: textSynth.process.bind(textSynth)
 		}
 		expect(include.onBrowser({
-			content: '/partial.synth',
+			content: '/partial.inc',
 			cargo: { flags: [] },
 			payload: { name: 'Jesse' },
 			engine
@@ -68,21 +68,21 @@ describe('include plugin', () => {
 			runPlugin: textSynth.runPlugin.bind(textSynth)
 		}
 		expect(include.onBrowser({
-			content: '/partial.md',
+			content: '/partial.inc',
 			cargo: { flags: ['markdown'] },
 			payload: { _synth: { resolveWikiLink } },
 			engine
 		})).toBe('<p><a class="wikilink" href="/docs/guide">Guide</a></p>\n')
 	})
 	
-	test('Include header.synth.', async () => {
-		const input = "[include: 'header.synth']"
+	test('Include header.inc.', async () => {
+		const input = "[include: 'header.inc']"
 		const result = await textSynth.merge(input, payload)		
 		expect(result.trim()).toBe('This is the header.')
 	})
 	
-	test('Include header.synth.', async () => {
-		const input = "[include: -removeTabs, 'header2.synth']"
+	test('Include header.inc.', async () => {
+		const input = "[include: -removeTabs, 'header2.inc']"
 		const result = await textSynth.merge(input, payload)		
 		expect(result.trim()).toBe('This is the header.')
 	})

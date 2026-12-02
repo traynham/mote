@@ -9,7 +9,7 @@ test('collects CSS from layouts, views, and includes into the document head in o
 layout: css-layout.lay
 block: body
 ---
-[include: 'css-partial.synth']
+[include: 'css-partial.inc']
 [css]p { color: blue; }[/css]
 [css]p { color: red; }[/css]
 [css]p { color: blue; }[/css]`

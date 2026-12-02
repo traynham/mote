@@ -5,7 +5,7 @@ md: false
 title: Home
 ---
 
-[include: 'partials/wiki-styles.synth']
+[include: 'partials/wiki-styles.inc']
 [markdown]
 # [page.title]
 

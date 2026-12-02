@@ -19,6 +19,10 @@ export default {
 	_md: null,
 
 	docs: {
+		flagExamples: [{
+			template: '[markdown: -keepTabs]\n\tExample\n[/markdown]',
+			note: 'Keep tabs that reach the Markdown plugin. Set removeTabs to false to retain leading tabs in Node preprocessing.'
+		}],
 		description: 'Renders markdown content into HTML with additional support for attributes and Prism syntax highlighting.',
 		flags: {'keepTabs': 'By default, tabs will be removed. Use this flag to leave tabs in.'},
 		content: [

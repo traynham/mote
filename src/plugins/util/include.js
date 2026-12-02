@@ -17,11 +17,16 @@ export default {
 			scoped: 'Pass a payload object as the second argument. Its keys override inherited values for this include.'
 		},
 		description: 'Include a template partial from a specified file and merge it with the current template.',
+		flagExamples: [
+			{ template: "[include: 'partials/sidebar.inc' -removeTabs]", note: 'Remove tabs from an included file on Node.' },
+			{ template: "[include: '/partials/sidebar.inc' -markdown]", note: 'Render an included Markdown fragment in the browser.' },
+			{ template: "[include: 'partials/card.inc', cardProps -scoped]", note: 'Pass values that override the surrounding payload inside the partial.' }
+		],
 		syntax: "[include: 'path/to/partial'] or [include: 'path/to/partial', props -scoped]",
 		examples: [
 			{
-				template: "[include: 'partials/header.synth']\nWelcome to our website!\n[include: 'partials/footer.synth']\n",
-				output: "Heder and footer text retrieved.",
+				template: "[include: 'partials/header.inc']\nWelcome to our website!\n[include: 'partials/footer.inc']\n",
+				output: "Header and footer text retrieved.",
 				note: "Include file content from partials."
 			},
 		]

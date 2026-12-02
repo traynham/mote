@@ -8,6 +8,7 @@ export default {
 	version: '1.0.0',
 
 	docs: {
+		flagExamples: [{ template: '[log: rows -table]', note: 'Display the rows with console.table().' }],
 		flags: { table: 'Log values with console.table.' },
 		description: 'Logs a message value to the console.',
 		syntax: "[log: 'Something amazing just happened!']",

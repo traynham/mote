@@ -33,14 +33,14 @@ export default {
 		examples: [
 			{
 				template:
-					'[layout: "main.synth"]\n' +
+					'[layout: "main.lay"]\n' +
 					'	[block_set: "title"]My Site[/block_set]\n' +
 					'	[block_append: "title"] › Home[/block_append]\n' +
 					'	[block_prepend: "title"]Welcome to [/block_prepend]\n' +
 					'	[block_set: "body"]Page content[/block_set]\n' +
 					'[/layout]\n',
-				output: 'Depends on the content of the "main.synth" template.',
-				note: 'Loads the "main.synth" layout and sets the "title" and "body" blocks.'
+				output: 'Depends on the content of the "main.lay" template.',
+				note: 'Loads the "main.lay" layout and sets the "title" and "body" blocks.'
 			}
 		]
 	},

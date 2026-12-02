@@ -6,6 +6,7 @@ export default {
 	version: '1.0.0',
 
 	docs: {
+		flagExamples: [{ template: "[man: 'each' -html]", note: 'Render an HTML manual. HTML is also the default.' }],
 		description: 'Display the manual for a plugin.',
 		syntax: "[man: 'plugin']",
 		flags: {

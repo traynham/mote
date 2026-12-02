@@ -559,6 +559,10 @@ plugins["stringify"] = {
 	category: "Encoding",
 	kind: "single",
 	docs: {
+	flagExamples: [{
+	template: "[stringify: settings -pretty]",
+	note: "Indent the JSON output by two spaces."
+}],
 	flags: {
 	pretty: "Indent JSON output by two spaces."
 },
@@ -825,6 +829,10 @@ plugins["markdown"] = {
 	version: "1.0.0",
 	_md: null,
 	docs: {
+	flagExamples: [{
+	template: "[markdown: -keepTabs]\n\tExample\n[/markdown]",
+	note: "Keep tabs that reach the Markdown plugin. Set removeTabs to false to retain leading tabs in Node preprocessing."
+}],
 	description: "Renders markdown content into HTML with additional support for attributes and Prism syntax highlighting.",
 	flags: {
 	keepTabs: "By default, tabs will be removed. Use this flag to leave tabs in."
@@ -1506,6 +1514,10 @@ plugins["block"] = {
 	flags: {
 	markdown: "Render the block content as Markdown."
 },
+	flagExamples: [{
+	template: "[block: 'body' -markdown]# Heading[/block]",
+	note: "Convert the body block to HTML. The documentation layout uses this flag."
+}],
 	description: "Defines a block that can be filled later.",
 	syntax: "[block: 'blockName']...content...[/block]",
 	content: [{
@@ -1728,9 +1740,9 @@ plugins["layout"] = {
 	description: "Path to the base layout."
 }],
 	examples: [{
-	template: "[layout: \"main.synth\"]\n\t[block_set: \"title\"]My Site[/block_set]\n\t[block_append: \"title\"] › Home[/block_append]\n\t[block_prepend: \"title\"]Welcome to [/block_prepend]\n\t[block_set: \"body\"]Page content[/block_set]\n[/layout]\n",
-	output: "Depends on the content of the \"main.synth\" template.",
-	note: "Loads the \"main.synth\" layout and sets the \"title\" and \"body\" blocks."
+	template: "[layout: \"main.lay\"]\n\t[block_set: \"title\"]My Site[/block_set]\n\t[block_append: \"title\"] › Home[/block_append]\n\t[block_prepend: \"title\"]Welcome to [/block_prepend]\n\t[block_set: \"body\"]Page content[/block_set]\n[/layout]\n",
+	output: "Depends on the content of the \"main.lay\" template.",
+	note: "Loads the \"main.lay\" layout and sets the \"title\" and \"body\" blocks."
 }]
 },
 	onProcess(req) {
@@ -2514,10 +2526,20 @@ plugins["include"] = {
 	scoped: "Pass a payload object as the second argument. Its keys override inherited values for this include."
 },
 	description: "Include a template partial from a specified file and merge it with the current template.",
+	flagExamples: [{
+	template: "[include: 'partials/sidebar.inc' -removeTabs]",
+	note: "Remove tabs from an included file on Node."
+}, {
+	template: "[include: '/partials/sidebar.inc' -markdown]",
+	note: "Render an included Markdown fragment in the browser."
+}, {
+	template: "[include: 'partials/card.inc', cardProps -scoped]",
+	note: "Pass values that override the surrounding payload inside the partial."
+}],
 	syntax: "[include: 'path/to/partial'] or [include: 'path/to/partial', props -scoped]",
 	examples: [{
-	template: "[include: 'partials/header.synth']\nWelcome to our website!\n[include: 'partials/footer.synth']\n",
-	output: "Heder and footer text retrieved.",
+	template: "[include: 'partials/header.inc']\nWelcome to our website!\n[include: 'partials/footer.inc']\n",
+	output: "Header and footer text retrieved.",
 	note: "Include file content from partials."
 }]
 },
@@ -2603,6 +2625,10 @@ plugins["log"] = {
 	kind: "single",
 	version: "1.0.0",
 	docs: {
+	flagExamples: [{
+	template: "[log: rows -table]",
+	note: "Display the rows with console.table()."
+}],
 	flags: {
 	table: "Log values with console.table."
 },
@@ -2695,6 +2721,10 @@ plugins["man"] = {
 	kind: "single",
 	version: "1.0.0",
 	docs: {
+	flagExamples: [{
+	template: "[man: 'each' -html]",
+	note: "Render an HTML manual. HTML is also the default."
+}],
 	description: "Display the manual for a plugin.",
 	syntax: "[man: 'plugin']",
 	flags: {
@@ -2792,6 +2822,10 @@ plugins["pay"] = {
 	kind: "single",
 	version: "1.0.0",
 	docs: {
+	flagExamples: [{
+	template: "[pay: -keys]",
+	note: "List the render payload keys."
+}],
 	description: "Render payload values as JSON for debugging.",
 	syntax: "[pay], [pay: value], [pay: -keys]",
 	flags: {

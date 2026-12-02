@@ -1,3 +1,11 @@
+---
+title: Search documentation
+description: Find guides and plugin manuals.
+layout: site.lay
+block: body
+md: false
+---
+
 <h1>Search documentation</h1>
 <form class="search-page" action="/search" method="get" role="search">
 <label for="search-query">Search guides and plugins</label>

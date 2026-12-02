@@ -2,6 +2,8 @@
 title: "Template syntax"
 description: "Payload lookups, single and container tags, value transformers, and Markdown."
 group: "Guides"
+url: "/docs/syntax"
+order: 40
 layout: site.lay
 block: body
 md: false

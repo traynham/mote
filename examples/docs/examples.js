@@ -82,4 +82,4 @@ export const examples = {
 	}
 }
 
-export { examplePlugins } from '../public/example-plugins.js'
+export { examplePlugins } from './public/example-plugins.js'

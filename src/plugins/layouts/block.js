@@ -9,6 +9,10 @@ export default {
 
 	docs: {
 		flags: { markdown: 'Render the block content as Markdown.' },
+		flagExamples: [{
+			template: "[block: 'body' -markdown]# Heading[/block]",
+			note: 'Convert the body block to HTML. The documentation layout uses this flag.'
+		}],
 		description: 'Defines a block that can be filled later.',
 		syntax: "[block: 'blockName']...content...[/block]",
 		content: [

@@ -6,6 +6,7 @@ export default {
 	kind: 'single',
 
 	docs: {
+		flagExamples: [{ template: '[stringify: settings -pretty]', note: 'Indent the JSON output by two spaces.' }],
 		flags: { pretty: 'Indent JSON output by two spaces.' },
 		description: 'Converts a JavaScript value (such as an object, array, number, or string) to a JSON string.',
 		examples: [

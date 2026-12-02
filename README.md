@@ -212,8 +212,8 @@ Use `description`, `syntax`, `flags` (a name-to-description object), `content`,
 | `-keys` | `[pay: -keys]` | Lists payload keys. |
 | `-keepTabs` | `[markdown: -keepTabs]…[/markdown]` | Preserves tabs that reach the Markdown plugin. On Node, set `removeTabs: false` to keep leading tabs during template preprocessing. |
 | `-markdown` | `[block: 'body', -markdown]…[/block]` | Renders the block as Markdown. |
-| `-removeTabs` | `[include: 'partial.synth', -removeTabs]` | Removes tabs from the included source on Node. |
-| `-markdown` | `[include: '/partial.md', -markdown]` | Renders an include as Markdown in the browser. |
+| `-removeTabs` | `[include: 'partial.inc', -removeTabs]` | Removes tabs from the included source on Node. |
+| `-markdown` | `[include: '/partial.inc', -markdown]` | Renders an include as Markdown in the browser. |
 | `-html` | `[man: 'each', -html]` | Displays the HTML manual, which is also the default. |
 
 HTML tags accept `.class`, `#id`, and boolean attributes written as flags,
@@ -318,7 +318,7 @@ additional values. For example, with render data
 `{ cardProps: { title: 'Welcome', compact: true } }`:
 
 ```mote
-[include: 'partials/card.synth', cardProps -scoped]
+[include: 'partials/card.inc', cardProps -scoped]
 ```
 
 Inside the partial, `[$title]` and `[compact]` read the supplied values.

@@ -2,6 +2,8 @@
 title: "Command line"
 description: "Render templates with the mote command, JSON payloads, and standard input."
 group: "Guides"
+url: "/docs/cli"
+order: 90
 layout: site.lay
 block: body
 md: false
@@ -13,7 +15,7 @@ The package exposes a **mote** executable. In a checkout, run **node bin/mote.js
 
 [docCode]
 mote view.md --data payload.json --output index.html
-mote view.synth --views ./templates
+mote view.md --views ./templates
 printf 'Hello, [name]!' | mote - --data payload.json
 [/docCode]
 
@@ -32,5 +34,5 @@ printf 'Hello, [name]!' | mote - --data payload.json
 Syntax errors go to stderr with a nonzero exit code. To practice with a complete template, run the control-flow starter in the repository.
 
 ~~~sh
-node bin/mote.js examples/starters/control-flow.synth
+node bin/mote.js examples/starters/control-flow.txt
 ~~~

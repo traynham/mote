@@ -8,5 +8,5 @@ md: false
 [page.title = "View title"]
 [page.label = 'View label']
 View [page.title] | [page.label] | [page.section] | [page.theme]
-[include: 'shared-page-partial.synth']
+[include: 'shared-page-partial.inc']
 After include [page.title]

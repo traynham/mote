@@ -2,6 +2,8 @@
 title: "Getting started"
 description: "Install Mote, render your first template, and run the Express example."
 group: "Start here"
+url: "/docs/getting-started"
+order: 20
 layout: site.lay
 block: body
 md: false
@@ -11,10 +13,7 @@ md: false
 
 Render your first template with Node.js 24 or newer. Install this repository with npm, then import the package by name in your application.
 
-~~~sh
-npm install github:traynham/mote
-~~~
-
+<pre><code>[site.install]</code></pre>
 
 [docCode]
 import Mote from 'mote'

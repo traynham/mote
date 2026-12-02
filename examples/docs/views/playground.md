@@ -2,6 +2,8 @@
 title: Playground
 description: Edit Mote templates and JSON payloads and render them in your browser.
 group: Start here
+url: "/playground"
+order: 30
 layout: site.lay
 block: body
 md: false

@@ -2,6 +2,8 @@
 title: "Writing plugins"
 description: "Write Mote plugins, inspect handler requests and tag metadata, and generate manuals with docs."
 group: "Guides"
+url: "/docs/plugins"
+order: 70
 layout: site.lay
 block: body
 md: false

@@ -2,6 +2,8 @@
 title: "Browser rendering"
 description: "Use the browser bundle, process templates, and render into the DOM."
 group: "Guides"
+url: "/docs/browser"
+order: 80
 layout: site.lay
 block: body
 md: false

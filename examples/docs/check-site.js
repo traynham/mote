@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createApp } from './index.js'
 import Mote from 'mote'
-import { loadPages } from './core/catalog.js'
+import { loadPages } from './core/pages.js'
 import { highlight } from './core/highlight.js'
-import { examples, examplePlugins } from './core/examples.js'
+import { examples, examplePlugins } from './examples.js'
 
 let server
 let origin
@@ -62,6 +62,13 @@ test('every guide renders through the Mote layout', async () => {
 		assert.ok(!html.includes('SyntaxError:'), page.url)
 	}
 	const home = await (await get('/')).text()
+	assert.match(home, /data-open-search aria-keyshortcuts="Meta\+K Control\+K"/)
+	assert.match(home, /<dialog class="search-palette" id="search-palette"/)
+	assert.match(home, /<div class="content-scroll">\s*<main id="content"/)
+	assert.match(home, /<section class="hero">\s*<div class="hero-copy">\s*<h1>Mote<\/h1>/)
+	assert.match(home, /<strong>Modular Template Engine<\/strong>/)
+	assert.match(home, /<h2>What you can build<\/h2>/)
+	assert.match(home, /npm install github:traynham\/mote#v/)
 	assert.match(home, /Hello, reader!/)
 	assert.match(home, /language-json/)
 	assert.match(home, /language-mote/)
@@ -97,8 +104,11 @@ test('renders reference manuals and serves styles and browser scripts', async ()
 	const block = await (await get('/reference/block')).text()
 	assert.match(block, /Flag examples/)
 	assert.match(block, /class="token flag keyword">-markdown/)
+	const include = await (await get('/reference/include')).text()
+	assert.match(include, /class="token flag keyword">-scoped/)
 	await get('/assets/site.css')
 	await get('/assets/site.js')
+	await get('/assets/search.js')
 	await get('/assets/mote.js')
 	await get('/reference/absent', 404)
 })
