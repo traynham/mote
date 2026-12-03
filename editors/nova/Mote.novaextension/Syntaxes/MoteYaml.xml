@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<syntax name="mote_yaml" subsyntax="true">
+    <meta>
+        <name>Mote YAML</name>
+        <type>script</type>
+    </meta>
+
+    <comments>
+        <single>
+            <expression>#</expression>
+        </single>
+    </comments>
+
+    <tree-sitter language="mote_yaml">
+        <highlights path="yaml-highlights.scm" />
+    </tree-sitter>
+</syntax>

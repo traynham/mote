@@ -1,0 +1,28 @@
+{
+  "grammars": [
+    {
+      "name": "mote",
+      "camelcase": "Mote",
+      "scope": "source.mote",
+      "path": ".",
+      "file-types": [
+        "mote",
+        "inc",
+        "lay",
+        "md"
+      ],
+      "highlights": [
+        "../nova/Mote.novaextension/Queries/mote-highlights.scm"
+      ],
+      "injections": [
+        "../nova/Mote.novaextension/Queries/mote-injections.scm"
+      ],
+      "injection-regex": "^(mote|inc|lay|md)$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Mote grammar for tree-sitter"
+  }
+}

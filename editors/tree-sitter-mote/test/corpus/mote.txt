@@ -1,0 +1,78 @@
+====================
+MoteScript statements
+====================
+
+[%
+  var: step = 0
+  while: step < 3
+    loop.count; var: step = loop.count;
+  /while
+%]
+
+---
+
+(document
+  (mote_script
+    (mote_script_end)
+    (mote_script_statement
+      (mote_script_head)
+      (mote_identifier)
+      (mote_operator)
+      (mote_number))
+    (mote_script_end)
+    (mote_script_statement
+      (mote_script_head)
+      (mote_identifier)
+      (mote_operator)
+      (mote_number))
+    (mote_script_end)
+    (mote_script_statement
+      (mote_script_path))
+    (mote_script_end)
+    (mote_script_statement
+      (mote_script_head)
+      (mote_identifier)
+      (mote_operator)
+      (mote_script_path))
+    (mote_script_end)
+    (mote_script_statement
+      (mote_script_close
+        (mote_tag_name)))
+    (mote_script_end)))
+
+====================
+Explicit and bare payload lookups
+====================
+
+[$title] [name]
+
+---
+
+(document
+  (mote_tag
+    (mote_open_tag
+      (mote_lookup
+        (mote_identifier))))
+  (mote_tag
+    (mote_open_tag
+      (mote_bare_lookup
+        (mote_tag_name)))))
+
+====================
+A bare opening tag paired with its closing tag
+====================
+
+[callout]
+Welcome.
+[/callout]
+
+---
+
+(document
+  (mote_container
+    (mote_container_open_tag
+      (mote_tag_name))
+    (mote_container_content
+      (text))
+    (mote_close_tag
+      (mote_tag_name))))

@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<syntax name="mote-regex">
+	<meta>
+		<name>Mote Regex</name>
+		<type>markup</type>
+		<preferred-file-extension>md</preferred-file-extension>
+	</meta>
+	<scopes>
+		<scope name="meta.frontmatter">
+			<starts-with><expression>\A---(?:json|yaml)?\h*$</expression></starts-with>
+			<ends-with><expression>^---\h*$</expression></ends-with>
+			<subscopes>
+				<include syntax="self" collection="strings" />
+				<scope name="tag.attribute.name"><expression>^\h*[\w.-]+(?=\h*:)</expression></scope>
+				<scope name="comment.line"><expression>[#].*</expression></scope>
+			</subscopes>
+		</scope>
+		<include syntax="self" collection="document" />
+	</scopes>
+	<collections>
+		<collection name="document">
+			<scope name="comment.block">
+				<starts-with><expression>&lt;!--</expression></starts-with>
+				<ends-with><expression>--&gt;</expression></ends-with>
+			</scope>
+			<include syntax="self" collection="fenced-code" />
+			<include syntax="self" collection="embedded" />
+			<include syntax="self" collection="markdown-block" />
+			<include syntax="self" collection="markdown-inline" />
+			<scope name="tag">
+				<starts-with>
+					<expression>&lt;/?([A-Za-z][\w:-]*)(?=[\s/&gt;])</expression>
+					<capture number="1" name="tag.name" />
+				</starts-with>
+				<ends-with><expression>/?&gt;</expression></ends-with>
+				<subscopes>
+					<include syntax="self" collection="html-strings" />
+					<scope name="tag.attribute.name"><expression>[\w:-]+(?=\h*=)</expression></scope>
+				</subscopes>
+			</scope>
+		</collection>
+		<collection name="fenced-code">
+			<scope name="meta.fenced.javascript">
+				<starts-with>
+					<expression>(?im)^\h*(`{3,}|~{3,})\h*(javascript|js|mjs|cjs)\h*$</expression>
+					<capture number="1" name="markup.code-block.delimiter" />
+					<capture number="2" name="keyword" />
+				</starts-with>
+				<ends-with>
+					<template>(?m)^\h*\1\h*$</template>
+					<capture number="0" name="markup.code-block.delimiter" />
+				</ends-with>
+				<subscopes><include syntax="self" collection="javascript-code" /></subscopes>
+			</scope>
+			<scope name="meta.fenced.mote">
+				<starts-with>
+					<expression>(?im)^\h*(`{3,}|~{3,})\h*(mote|motescript)\h*$</expression>
+					<capture number="1" name="markup.code-block.delimiter" />
+					<capture number="2" name="keyword" />
+				</starts-with>
+				<ends-with>
+					<template>(?m)^\h*\1\h*$</template>
+					<capture number="0" name="markup.code-block.delimiter" />
+				</ends-with>
+				<subscopes><include syntax="self" collection="mote" /></subscopes>
+			</scope>
+			<scope name="meta.fenced">
+				<starts-with>
+					<expression>(?m)^\h*(`{3,}|~{3,})([^\r\n]*)$</expression>
+					<capture number="1" name="markup.code-block.delimiter" />
+					<capture number="2" name="keyword" />
+				</starts-with>
+				<ends-with>
+					<template>(?m)^\h*\1\h*$</template>
+					<capture number="0" name="markup.code-block.delimiter" />
+				</ends-with>
+			</scope>
+		</collection>
+		<collection name="javascript-code">
+			<scope name="comment.line"><expression>//[^\r\n]*</expression></scope>
+			<scope name="comment.block">
+				<starts-with><expression>/\*</expression></starts-with>
+				<ends-with><expression>\*/</expression></ends-with>
+			</scope>
+			<include syntax="self" collection="strings" />
+			<scope name="string">
+				<starts-with><expression>`</expression></starts-with>
+				<ends-with><expression>(?&lt;!\\)`</expression></ends-with>
+			</scope>
+			<scope name="keyword">
+				<expression>\b(?:as|async|await|break|case|catch|class|const|continue|default|else|export|extends|for|from|function|if|import|in|let|new|of|return|switch|throw|try|typeof|var|while|yield)\b</expression>
+			</scope>
+			<scope name="value.boolean"><expression>\b(?:true|false)\b</expression></scope>
+			<scope name="value.null"><expression>\b(?:null|undefined)\b</expression></scope>
+			<scope name="value.number"><expression>\b\d+(?:\.\d+)?\b</expression></scope>
+			<scope name="identifier.function"><expression>\b[A-Za-z_$][\w$]*(?=\h*\()</expression></scope>
+			<scope name="identifier.property"><expression>\b[A-Za-z_$][\w$]*(?=\h*:)</expression></scope>
+			<scope name="operator"><expression>[+*/%=!?:&amp;|&lt;&gt;-]+</expression></scope>
+			<scope name="punctuation.delimiter"><expression>[{}\[\](),.;]</expression></scope>
+		</collection>
+		<collection name="markdown-block">
+			<!-- Nova uses extended regex mode. Use [#] for hashes and \h for horizontal whitespace. -->
+			<scope name="markup.heading">
+				<starts-with>
+					<expression>(?m)^\h*([#]{1,6})(?=\h|$)</expression>
+					<capture number="1" name="markup.heading.prefix" />
+				</starts-with>
+				<ends-with><expression>(?m)$</expression></ends-with>
+				<subscopes><include syntax="self" collection="markdown-inline" /></subscopes>
+			</scope>
+			<scope name="markup.line">
+				<expression>(?m)^\h*(?:-{3,}|\*{3,}|_{3,})\h*$</expression>
+			</scope>
+			<scope name="markup.list.item.unordered">
+				<expression>(?m)^\h*([-+*])(?=\h)</expression>
+				<capture number="1" name="markup.list.item" />
+			</scope>
+			<scope name="markup.list.item.ordered">
+				<expression>(?m)^\h*(\d+[.)])(?=\h)</expression>
+				<capture number="1" name="markup.list.item" />
+			</scope>
+			<scope name="markup.quote">
+				<starts-with><expression>(?m)^\h*&gt;\h?</expression></starts-with>
+				<ends-with><expression>(?m)$</expression></ends-with>
+				<subscopes><include syntax="self" collection="markdown-inline" /></subscopes>
+			</scope>
+			<scope name="markup.line">
+				<expression>(?m)^\h*\|(?:\h*:?-{3,}:?\h*\|)+\h*$</expression>
+			</scope>
+			<scope name="markup.heading.table">
+				<starts-with>
+					<expression>(?m)^\h*(\|)(?=[^\r\n]*\|\h*\r?\n\h*\|(?:\h*:?-{3,}:?\h*\|)+\h*$)</expression>
+					<capture number="1" name="markup.line" />
+				</starts-with>
+				<ends-with><expression>(?m)$</expression></ends-with>
+				<subscopes><include syntax="self" collection="table-cells" /></subscopes>
+			</scope>
+			<scope name="markup.table.row">
+				<starts-with>
+					<expression>(?m)^\h*(\|)(?=[^\r\n]*\|\h*$)</expression>
+					<capture number="1" name="markup.line" />
+				</starts-with>
+				<ends-with><expression>(?m)$</expression></ends-with>
+				<subscopes><include syntax="self" collection="table-cells" /></subscopes>
+			</scope>
+		</collection>
+		<collection name="table-cells">
+			<scope name="markup.line"><expression>(?&lt;!\\)\|</expression></scope>
+			<include syntax="self" collection="markdown-inline" />
+		</collection>
+		<collection name="markdown-inline">
+			<include syntax="self" collection="mote" />
+			<scope name="markup.bold">
+				<expression>(\*\*|__)(?=\S)([^\r\n]*?\S)\1(?![*_])</expression>
+				<capture number="1" name="markup.bold.delimiter" />
+			</scope>
+			<scope name="markup.italic">
+				<expression>(?&lt;![\w*_])([*_])(?![\s*_])([^\r\n]*?\S)\1(?![\w*_])</expression>
+				<capture number="1" name="markup.italic.delimiter" />
+			</scope>
+			<scope name="markup.strikethrough">
+				<expression>~~(?=\S)[^\r\n]*?\S~~</expression>
+			</scope>
+			<scope name="markup.code">
+				<expression>(`+)[^`\r\n]+\1</expression>
+			</scope>
+		</collection>
+		<collection name="embedded">
+			<scope name="tag.script">
+				<starts-with><expression>(?i)&lt;script\b[^&gt;]*&gt;</expression></starts-with>
+				<ends-with><expression>(?i)&lt;/script\s*&gt;</expression></ends-with>
+				<subsyntax name="javascript" />
+			</scope>
+			<scope name="tag.style">
+				<starts-with><expression>(?i)&lt;style\b[^&gt;]*&gt;</expression></starts-with>
+				<ends-with><expression>(?i)&lt;/style\s*&gt;</expression></ends-with>
+				<subsyntax name="css" />
+			</scope>
+		</collection>
+		<collection name="mote">
+			<scope name="mote.script">
+				<starts-with>
+					<expression>\[%</expression>
+					<capture number="0" name="punctuation.special" />
+				</starts-with>
+				<ends-with>
+					<expression>%\]</expression>
+					<capture number="0" name="punctuation.special" />
+				</ends-with>
+				<subscopes>
+					<scope name="type">
+						<expression>(?:^|(?&lt;=;)|(?&lt;=\[%))\h*(?:[A-Za-z_]\w*(?=\h*:)|/[A-Za-z_]\w*|else\b(?=\h*(?:;|$)))</expression>
+					</scope>
+					<include syntax="self" collection="expressions" />
+				</subscopes>
+			</scope>
+			<scope name="markup.link">
+				<expression>!?\[[^\[\]\r\n]*\]\([^\r\n)]*\)|\[\[[^\[\]\r\n]+\]\]</expression>
+			</scope>
+			<scope name="mote.container">
+				<starts-with>
+					<expression>\[([A-Za-z_]\w*)\](?=[\s\S]*?\[/\1\])</expression>
+					<capture number="1" name="type" />
+				</starts-with>
+				<ends-with>
+					<template>\[/\1\]</template>
+					<capture number="0" name="type" />
+				</ends-with>
+				<subscopes><include syntax="self" collection="document" /></subscopes>
+			</scope>
+			<scope name="mote.tag">
+				<starts-with>
+					<expression>\[(?![\[%])\h*(?=[$/A-Za-z_])(?:(/[A-Za-z_]\w*)(?=\h*\])|([A-Za-z_]\w*)(?=\h*[(:]))?</expression>
+					<capture number="1" name="type" />
+					<capture number="2" name="type" />
+				</starts-with>
+				<ends-with>
+					<expression>\]</expression>
+					<capture number="0" name="punctuation.special" />
+				</ends-with>
+				<subscopes><include syntax="self" collection="expressions" /></subscopes>
+			</scope>
+		</collection>
+		<collection name="expressions">
+			<include syntax="self" collection="strings" />
+			<scope name="punctuation.bracket">
+				<starts-with><expression>\[</expression></starts-with>
+				<ends-with><expression>\]</expression></ends-with>
+				<subscopes><include syntax="self" collection="expressions" /></subscopes>
+			</scope>
+			<scope name="keyword"><expression>\b(?:using|else)\b</expression></scope>
+			<scope name="tag.attribute.name"><expression>-[A-Za-z_][\w-]*|[A-Za-z_]\w*(?=\s*=(?!=))</expression></scope>
+			<scope name="tag.attribute.value"><expression>[#][A-Za-z_][\w-]*|(?&lt;!\w)\.[A-Za-z_][\w-]*</expression></scope>
+			<scope name="type"><expression>(?&lt;=\.)[A-Za-z_]\w*(?=\()</expression></scope>
+			<scope name="value.boolean"><expression>\b(?:true|false)\b</expression></scope>
+			<scope name="value.null"><expression>\b(?:null|undefined)\b</expression></scope>
+			<scope name="value.number"><expression>-?\b\d+(?:\.\d+)?\b</expression></scope>
+			<scope name="operator"><expression>\|\||&amp;&amp;|[?!&lt;&gt;=$]+</expression></scope>
+			<scope name="identifier.variable"><expression>[A-Za-z_]\w*</expression></scope>
+			<scope name="punctuation.delimiter"><expression>[.:;,(){}/]</expression></scope>
+		</collection>
+		<collection name="strings">
+			<scope name="string"><expression>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'</expression></scope>
+		</collection>
+		<collection name="html-strings">
+			<scope name="tag.attribute.value">
+				<starts-with><expression>(["'])</expression></starts-with>
+				<ends-with><template>\1</template></ends-with>
+				<subscopes><include syntax="self" collection="mote" /></subscopes>
+			</scope>
+		</collection>
+	</collections>
+</syntax>

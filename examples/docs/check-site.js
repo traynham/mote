@@ -97,6 +97,33 @@ test('multiline samples preserve blank lines and indentation through Markdown', 
 	}
 })
 
+test('offers separate Nova extensions, the Mote skill, and the Prism module', async () => {
+	const page = await (await get('/downloads')).text()
+	assert.match(page, /Download the Mote skill/)
+	assert.match(page, /Download Mote Regex for Nova/)
+	assert.match(page, /Download Peggy for Nova/)
+	for (const name of ['mote-skill', 'mote-regex-nova', 'peggy-nova']) {
+		const path = '/assets/downloads/' + name + '.zip'
+		assert.ok(page.includes(path))
+		const archive = Buffer.from(await (await get(path)).arrayBuffer())
+		assert.equal(archive.subarray(0, 2).toString(), 'PK')
+	}
+	assert.ok(!page.includes('/assets/downloads/mote-nova.zip'))
+	await get('/assets/downloads/mote-nova.zip', 404)
+	assert.match(page, /href="\/assets\/prism\/mote\.js" download="prism-mote\.js"/)
+	assert.ok(page.includes('https://cdn.jsdelivr.net/gh/traynham/mote@v1.0.0/examples/docs/public/prism/mote.js'))
+	assert.match(await (await get('/assets/prism/mote.js')).text(), /export default function installMote/)
+})
+
+test('documents and serves a standalone version-pinned CDN example', async () => {
+	const url = 'https://cdn.jsdelivr.net/gh/traynham/mote@v1.0.0/src/dist/mote.js'
+	const guide = await (await get('/docs/browser')).text()
+	assert.ok(guide.includes(url))
+	assert.ok(guide.includes('/assets/cdn-example.html'))
+	const example = await (await get('/assets/cdn-example.html')).text()
+	assert.ok(example.includes(url))
+})
+
 test('renders reference manuals and serves styles and browser scripts', async () => {
 	const html = await (await get('/reference/each')).text()
 	assert.match(html, /<h1>each /)

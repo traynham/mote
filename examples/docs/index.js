@@ -21,7 +21,7 @@ export async function createApp() {
 	app.locals.site = {
 		name: 'Mote',
 		version: motePackage.version,
-		repository: motePackage.repository.url.replace(/\.git$/, ''),
+		repository: motePackage.repository.url.replace(/^git\+/, '').replace(/\.git$/, ''),
 		install: `npm install github:traynham/mote#v${motePackage.version}`
 	}
 

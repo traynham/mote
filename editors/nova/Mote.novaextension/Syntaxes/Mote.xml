@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<syntax name="mote">
+    <meta>
+        <name>Mote</name>
+        <type>script</type>
+        <preferred-file-extension>md</preferred-file-extension>
+    </meta>
+
+    <detectors>
+        <extension priority="1.0">inc</extension>
+        <extension priority="1.0">mote</extension>
+        <extension priority="1.0">lay</extension>
+        <extension priority="2.0">md</extension>
+    </detectors>
+
+    <comments>
+        <single>
+            <expression>//</expression>
+        </single>
+        <multiline>
+            <starts-with>
+                <expression>&lt;!--</expression>
+            </starts-with>
+            <ends-with>
+                <expression>--&gt;</expression>
+            </ends-with>
+        </multiline>
+    </comments>
+
+    <tree-sitter language="mote">
+        <highlights path="mote-highlights.scm" />
+        <injections path="mote-injections.scm" />
+    </tree-sitter>
+</syntax>

@@ -30,4 +30,6 @@ at the checkout so the documentation stays in sync with the engine.
   function that takes the Express app and registers its routes.
 - Add runnable examples to `examples.js` and use the `docSample` tag in the view.
 - Update built-in manuals and flag examples in the plugin's `docs` object.
+- After editing the downloadable skill or Nova extensions, rebuild the ZIPs
+  with `bash scripts/package-docs-downloads.sh` from the repository root.
 - Run `npm --prefix examples/docs test` to check routes, search, and examples.

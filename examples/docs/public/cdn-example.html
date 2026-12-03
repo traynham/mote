@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+	<title>Mote from jsDelivr</title>
+</head>
+<body>
+	<h1>Mote from jsDelivr</h1>
+	<p id="greeting" role="status">Loading Mote…</p>
+	<script type="module">
+		try {
+			const { default: mote } = await import('https://cdn.jsdelivr.net/gh/traynham/mote@v1.0.0/src/dist/mote.js')
+			mote.renderTo('#greeting', 'Hello, [name]!', { name: 'reader' })
+		} catch (error) {
+			document.querySelector('#greeting').textContent = 'Mote could not load.'
+			console.error(error)
+		}
+	</script>
+</body>
+</html>

@@ -11,21 +11,30 @@ md: false
 
 # Browser rendering
 
-Serve the packaged **src/dist/mote.js** file as a browser module. It exports a ready-to-use engine. Use **process()** to return a string or **renderTo()** to update a destination element.
+The browser bundle is an ES module. Use `process()` to return a string or
+`renderTo()` to update an element.
 
-~~~html
-<div id="greeting"></div>
-<script type="module" src="/greeting.js"></script>
-~~~
+## Load Mote from jsDelivr
 
+Import Mote from a GitHub release tag. This works in an ordinary HTML page.
 
 [docCode]
-import mote from '/assets/mote.js'
-import math from './math.js'
+<div id="greeting"></div>
+<script type="module">
+  import mote from 'https://cdn.jsdelivr.net/gh/traynham/mote@v1.0.0/src/dist/mote.js'
 
-mote.use(math)
-mote.renderTo('#greeting', 'Hello, [name]!', { name: 'reader' })
+  mote.renderTo('#greeting', 'Hello, [name]!', { name: 'reader' })
+</script>
 [/docCode]
+
+[Open the standalone CDN example](/assets/cdn-example.html). Pin the release
+tag in published pages so your app uses a known version.
+
+## Host the browser bundle yourself
+
+Serve `src/dist/mote.js` from the released package and import it from your app's
+asset URL. For example, this documentation site serves its local copy at
+`/assets/mote.js`.
 
 A browser render target gets its own collected stylesheet in the document head. The browser bundle loads the Markdown renderer and syntax-highlighting dependencies declared by the built-in Markdown plugin.
 

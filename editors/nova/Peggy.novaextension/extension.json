@@ -1,0 +1,11 @@
+{
+	"identifier": "com.jessetraynham.peggy",
+	"name": "Peggy",
+	"organization": "Jesse R. Traynham",
+	"description": "Syntax highlighting for Peggy grammars.",
+	"version": "1.0",
+	"categories": ["languages"],
+	"license": "MIT",
+	"repository": "https://github.com/traynham/mote",
+	"bugs": "https://github.com/traynham/mote/issues"
+}

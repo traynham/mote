@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<syntax name="peggy">
+	<meta>
+		<name>Peggy</name>
+		<type>script</type>
+		<preferred-file-extension>peggy</preferred-file-extension>
+	</meta>
+	<detectors>
+		<extension>peggy</extension>
+		<extension>pegjs</extension>
+	</detectors>
+	<comments>
+		<single><expression>//</expression></single>
+		<multiline>
+			<starts-with><expression>/\*</expression></starts-with>
+			<ends-with><expression>\*/</expression></ends-with>
+		</multiline>
+	</comments>
+	<scopes>
+		<include syntax="self" collection="comments" />
+		<include syntax="self" collection="strings" />
+		<include syntax="self" collection="actions" />
+		<scope name="peggy.regex.character-class">
+			<starts-with><expression>\[</expression></starts-with>
+			<ends-with><expression>\]i?</expression></ends-with>
+			<subscopes><include syntax="self" collection="escapes" /></subscopes>
+		</scope>
+		<scope name="peggy.definition.function">
+			<expression>([A-Za-z_$][\w$]*)(?=\s*(?:"(?:[^"\\]|\\.)*"\s*)?=(?!=))</expression>
+			<capture number="1" name="peggy.identifier.function.name" />
+			<symbol type="function" />
+		</scope>
+		<scope name="peggy.identifier.variable">
+			<expression>[A-Za-z_$][\w$]*(?=\s*:)</expression>
+		</scope>
+		<scope name="peggy.keyword">
+			<expression>\b(?:import|from|as)\b</expression>
+		</scope>
+		<scope name="peggy.operator">
+			<expression>[=/?*+!&amp;$@|.]</expression>
+		</scope>
+		<scope name="peggy.punctuation">
+			<expression>[(),:;]</expression>
+		</scope>
+		<scope name="peggy.identifier.function">
+			<expression>[A-Za-z_$][\w$]*</expression>
+		</scope>
+	</scopes>
+	<collections>
+		<collection name="comments">
+			<scope name="peggy.comment.line"><expression>//.*</expression></scope>
+			<scope name="peggy.comment.block">
+				<starts-with><expression>/\*</expression></starts-with>
+				<ends-with><expression>\*/</expression></ends-with>
+			</scope>
+		</collection>
+		<collection name="escapes">
+			<scope name="peggy.string.escape"><expression>\\.</expression></scope>
+		</collection>
+		<collection name="strings">
+			<scope name="peggy.string.double">
+				<starts-with><expression>"</expression></starts-with>
+				<ends-with><expression>"</expression></ends-with>
+				<subscopes><include syntax="self" collection="escapes" /></subscopes>
+			</scope>
+			<scope name="peggy.string.single">
+				<starts-with><expression>'</expression></starts-with>
+				<ends-with><expression>'</expression></ends-with>
+				<subscopes><include syntax="self" collection="escapes" /></subscopes>
+			</scope>
+		</collection>
+		<collection name="actions">
+			<scope name="peggy.action">
+				<starts-with>
+					<expression>\{</expression>
+					<capture number="0" name="peggy.punctuation.bracket" />
+				</starts-with>
+				<ends-with>
+					<expression>\}</expression>
+					<capture number="0" name="peggy.punctuation.bracket" />
+				</ends-with>
+				<subscopes>
+					<include syntax="self" collection="comments" />
+					<include syntax="self" collection="strings" />
+					<scope name="peggy.string.template">
+						<starts-with><expression>`</expression></starts-with>
+						<ends-with><expression>`</expression></ends-with>
+						<subscopes><include syntax="self" collection="escapes" /></subscopes>
+					</scope>
+					<scope name="peggy.regex">
+						<expression>/(?=[^/*\s])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\r\n])+/[dgimsuvy]*</expression>
+					</scope>
+					<include syntax="self" collection="actions" />
+					<scope name="peggy.keyword">
+						<expression>\b(?:await|break|case|catch|class|const|continue|default|else|export|for|function|if|import|let|new|return|switch|throw|try|var|while)\b</expression>
+					</scope>
+					<scope name="peggy.value.number"><expression>\b\d+(?:\.\d+)?\b</expression></scope>
+					<scope name="peggy.value.boolean"><expression>\b(?:true|false)\b</expression></scope>
+					<scope name="peggy.value.null"><expression>\b(?:null|undefined)\b</expression></scope>
+				</subscopes>
+			</scope>
+		</collection>
+	</collections>
+</syntax>

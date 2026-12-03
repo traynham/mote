@@ -1,0 +1,12 @@
+{
+	"identifier": "org.md",
+	"name": "Mote",
+	"organization": "Jesse R. Traynham",
+	"description": "Syntax highlighting for Mote and MoteScript with Markdown, HTML, and YAML frontmatter.",
+	"version": "1.3",
+	"categories": ["languages"],
+	"min_runtime": "12.0",
+	"license": "MIT",
+	"repository": "https://github.com/traynham/mote",
+	"bugs": "https://github.com/traynham/mote/issues"
+}

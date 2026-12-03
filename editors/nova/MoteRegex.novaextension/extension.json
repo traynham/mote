@@ -1,0 +1,11 @@
+{
+	"identifier": "com.jessetraynham.mote-regex",
+	"name": "Mote Regex",
+	"organization": "Jesse R. Traynham",
+	"description": "A native-library-free syntax highlighting prototype for Mote and MoteScript.",
+	"version": "0.6",
+	"categories": ["languages"],
+	"license": "MIT",
+	"repository": "https://github.com/traynham/mote",
+	"bugs": "https://github.com/traynham/mote/issues"
+}

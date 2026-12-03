@@ -1,0 +1,356 @@
+meta {
+  -theme-interface-style: dark;
+  -theme-vibrancy: none;
+  -theme-accent-color: auto;
+}
+
+/*
+ * Window styles
+ */
+meta.window {
+  background-color: #2A1E16; /* --window-bg */
+  border-color: #4B3A31; /* --window-border */
+}
+meta.titlebar {
+  color: #F7EFE6; /* --titlebar-text */
+  border-color: #4B3A31; /* --window-border */
+  background-color: #352820; /* --titlebar-bg */
+}
+meta.titlebar.inactive {
+  background-color: #2A1E16; /* --titlebar-inactive-bg */
+}
+meta.button.selected {
+  color: #F7EFE6; /* --titlebar-text */
+}
+meta.button.disabled {
+  background-color: #3A2C24; /* --button-disabled-bg */
+  color: #6E5B4F; /* --button-disabled-text */
+}
+
+meta.textfield {
+  background-color: #3A2C24; /* --textfield-bg */
+  border-color: #1F150F; /* --textfield-border */
+}
+
+/*
+ * Document styles
+ */
+meta.document {
+  background-color: #221812; /* --document-bg */
+  border-color: #4B3A31; /* --document-border */
+}
+meta.document.textfield {
+  background-color: #3A2C24; /* --textfield-bg */
+  border-color: #1F150F; /* --textfield-border */
+}
+
+/* Text */
+meta.text {
+  color: #F7EFE6; /* --text */
+}
+meta.text.invisible {
+  color: #8C695A; /* --brown */
+}
+meta.text.selected {
+  background-color: #295A3E; /* --text-selection-bg */
+}
+
+/* Cursor */
+meta.cursor {
+  background: #3A2C24; /* --cursor-bg */
+}
+
+/* Indentation Guides */
+meta.indentguide {
+  border-color: rgba(178, 135, 115, 0.5); /* --indent-guide */
+}
+
+/* Gutter */
+meta.gutter {
+  color: #8C695A; /* --brown */
+}
+
+/*
+ * Syntax styles
+ */
+
+keyword {
+  color: #AB57A7; /* --purple */
+  font-style: italic;
+}
+keyword.import,
+keyword.modifier {
+  font-style: italic;
+}
+keyword.self {
+  color: #009A9A; /* --cyan */
+  font-style: italic;
+}
+comment {
+  color: #8C695A; /* --brown */
+  font-style: italic;
+}
+processing {
+  color: #3493A1; /* --aqua */
+}
+declaration {
+  color: #3493A1; /* --aqua */
+}
+bracket {
+  color: #F7EFE6; /* --text */
+}
+operator {
+  color: #AB57A7; /* --purple */
+}
+invalid {
+  background-color: #C66A5E; /* --alert */
+  color: #211711; /* --ink */
+}
+link {
+  color: #0069C8; /* --blue */
+}
+
+/* Values */
+
+value.boolean {
+  color: #0069C8; /* --blue */
+}
+value.null {
+  color: #009A9A; /* --cyan */
+}
+value.number {
+  color: #009A9A; /* --cyan */
+}
+value.entity {
+  color: #8C883F; /* --olive */
+}
+value.symbol,
+value.symbols {
+  color: #8C883F; /* --olive */
+}
+
+/* Identifiers */
+
+identifier {
+  color: #C84F15; /* --orange */
+}
+identifier.name {
+  color: #C87F16; /* --yellow */
+}
+type,
+identifier.type {
+  color: #009A9A; /* --cyan */
+}
+variable,
+identifier.constant {
+  color: #C84F15; /* --orange */
+}
+identifier.variable {
+  color: #B63C3A; /* --red */
+}
+object.property,
+identifier.property {
+  color: #C87F16; /* --yellow */
+}
+function,
+identifier.decorator,
+identifier.function,
+identifier.method {
+  color: #159230; /* --green */
+}
+identifier.key {
+  color: #C87F16; /* --yellow */
+}
+identifier.argument {
+  color: #C84F15; /* --orange */
+}
+identifier.import {
+  color: #C84F15; /* --orange */
+}
+definition.variable {
+  color: #C84F15; /* --orange */
+}
+identifier.constant.name {
+  color: #C84F15; /* --orange */
+}
+identifier.function {
+  color: #159230; /* --green */
+}
+
+/* Strings */
+
+string {
+  color: #0069C8; /* --blue */
+}
+string.backtick-quoted {
+  color: #0069C8; /* --blue */
+}
+string.key {
+  color: #0069C8; /* --blue */
+}
+string-template {
+  color: #0069C8; /* --blue */
+}
+string-template.open,
+string-template.close {
+  color: #AB57A7; /* --purple */
+}
+string-template.value {
+  color: #0069C8; /* --blue */
+}
+string.double-quoted.delimiter,
+string.backtick-quoted.delimiter {
+  color: #0069C8; /* --blue */
+}
+
+/* Regex */
+
+regex {
+  color: #C84F15; /* --orange */
+}
+regex.escaped {
+  color: #0069C8; /* --blue */
+}
+cdata {
+  color: #3493A1; /* --aqua */
+}
+
+/* Markup */
+
+markup.heading {
+  color: #AB57A7; /* --purple */
+}
+markup.bold {
+  color: #C84F15; /* --orange */
+  font-weight: bold;
+}
+markup.italic {
+  color: #C87F16; /* --yellow */
+  font-style: italic;
+}
+markup.strikethrough {
+  color: #B63C3A; /* --red */
+}
+markup.list.item {
+  color: #C84F15; /* --orange */
+}
+markup.code {
+  color: #8C695A; /* --brown */
+}
+
+/* Types */
+class.name,
+type.name,
+package.name,
+enum.name,
+union.name,
+struct.name,
+interface.name,
+identifier.global
+ {
+  color: #009A9A; /* --cyan */
+}
+
+property.name {
+  color: #C87F16; /* --yellow */
+}
+
+identifier.type.core,
+identifier.type.builtin {
+  color: #AB57A7; /* --purple */
+}
+
+/* Members */
+function.name,
+method.name {
+  color: #C87F16; /* --yellow */
+}
+
+/* Tags */
+tag,
+tag.name {
+  color: #AB57A7; /* --purple */
+}
+tag.attribute.name {
+  color: #8C883F; /* --olive */
+}
+tag.attribute.value {
+  color: #0069C8; /* --blue */
+}
+tag.attribute.value.link {
+  color: #0069C8; /* --blue */
+}
+tag.attribute.operator {
+  color: #AB57A7; /* --purple */
+}
+tag.attribute.link {
+  color: #0069C8; /* --blue */
+}
+tag.framework {
+  color: #009A9A; /* --cyan */
+  font-weight: bold;
+}
+tag.framework.open,
+tag.framework.close {
+  color: #009A9A; /* --cyan */
+  font-weight: bold;
+}
+tag.open.name.framework {
+  color: #009A9A; /* --cyan */
+}
+value.variable.bracket {
+  color: #AB57A7; /* --purple */
+}
+
+/* Styles */
+
+style.selector {
+  color: #AB57A7; /* --purple */
+}
+style.selector.identifier.id {
+  color: #009A9A; /* --cyan */
+}
+style.selector.identifier.class {
+  color: #C84F15; /* --orange */
+}
+style.selector.pseudoclass {
+  color: #159230; /* --green */
+}
+style.selector.pseudoelement {
+  color: #159230; /* --green */
+}
+style.selector.separator {
+  color: #F7EFE6; /* --text */
+}
+style.attribute.name {
+  color: #C87F16; /* --yellow */
+}
+style.value.number {
+  color: #009A9A; /* --cyan */
+}
+style.value.color.hex {
+  color: #0069C8; /* --blue */
+}
+style.value.keyword {
+  color: #AB57A7; /* --purple */
+}
+style.value.color.named {
+  color: #AB57A7; /* --purple */
+}
+
+/* JSON */
+
+json.key,
+json.key.delimiter {
+  color: #C87F16; /* --yellow */
+}
+json.colon,
+json.bracket,
+json.comma {
+  color: #F7EFE6; /* --text */
+}
+
+/* SQL */
+sql.string.back-quoted {
+  color: #C87F16; /* --yellow */
+}
